@@ -13,19 +13,23 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 import { colors } from '@/theme';
 
-import { GROUP, MEMBERS, getMember } from '../data/seed';
+import { GROUP, MEMBERS, TYPING_MEMBER_ID, getMember } from '../data/seed';
+import { useTypingSimulation } from '../hooks/useTypingSimulation';
 import { getMessagePreview, type MessageRowModel } from '../logic/messages';
 import { useChat } from '../state/ChatProvider';
 import type { Message, MessageId } from '../types';
 import { ChatHeader } from './ChatHeader';
 import { Composer } from './Composer';
 import { MessageList } from './MessageList';
+import { TypingIndicator } from './TypingIndicator';
 
 export function ChatScreen() {
   const { isHydrated, messages, polls, sendMessage } = useChat();
   const [replyToId, setReplyToId] = useState<MessageId | null>(null);
   const inputRef = useRef<TextInputInstance>(null);
   const listRef = useRef<FlatList<MessageRowModel>>(null);
+  const typing = useTypingSimulation(TYPING_MEMBER_ID, { startOnMount: true });
+  const typingName = typing.typingMemberId ? getMember(typing.typingMemberId)?.name : undefined;
 
   // Derived, so a reply target that no longer exists simply drops reply mode.
   const replyTo = replyToId ? messages.find((message) => message.id === replyToId) : undefined;
@@ -40,6 +44,7 @@ export function ChatScreen() {
     if (sent) {
       setReplyToId(null);
       listRef.current?.scrollToOffset({ offset: 0, animated: true });
+      typing.simulate(); // Someone "responds" to the new message.
     }
     return sent;
   };
@@ -71,7 +76,13 @@ export function ChatScreen() {
       />
       {isHydrated ? (
         <KeyboardAvoidingView behavior="padding" style={styles.body}>
-          <MessageList messages={messages} polls={polls} onReply={startReply} listRef={listRef} />
+          <MessageList
+            messages={messages}
+            polls={polls}
+            onReply={startReply}
+            listRef={listRef}
+            footer={typingName ? <TypingIndicator name={typingName} /> : undefined}
+          />
           <Composer
             inputRef={inputRef}
             onSend={handleSend}

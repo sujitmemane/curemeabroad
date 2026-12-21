@@ -1,4 +1,4 @@
-import type { Ref } from 'react';
+import type { ReactElement, Ref } from 'react';
 import { FlatList, StyleSheet } from 'react-native';
 
 import { spacing } from '@/theme';
@@ -14,13 +14,15 @@ interface MessageListProps {
   polls: Record<PollId, Poll>;
   onReply: (message: Message) => void;
   listRef?: Ref<FlatList<MessageRowModel>>;
+  /** Rendered below the newest message, e.g. the typing indicator. */
+  footer?: ReactElement;
 }
 
 /**
  * Inverted list: the newest message sits at the bottom and the view
  * stays pinned there as messages arrive or the keyboard opens.
  */
-export function MessageList({ messages, polls, onReply, listRef }: MessageListProps) {
+export function MessageList({ messages, polls, onReply, listRef, footer }: MessageListProps) {
   const rows = buildMessageRows(messages).reverse();
   const messagesById = new Map(messages.map((message) => [message.id, message]));
   const findMessage = (id: string) => messagesById.get(id);
@@ -54,6 +56,8 @@ export function MessageList({ messages, polls, onReply, listRef }: MessageListPr
       data={rows}
       keyExtractor={(row) => row.message.id}
       renderItem={renderItem}
+      // Inverted, so the "header" appears below the newest message.
+      ListHeaderComponent={footer}
       contentContainerStyle={styles.content}
       keyboardDismissMode="interactive"
       keyboardShouldPersistTaps="handled"

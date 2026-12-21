@@ -7,6 +7,7 @@ import { getMessagePreview } from '../logic/messages';
 import type { Message, Poll, PollId } from '../types';
 import { MessageBubble } from './MessageBubble';
 import { PollMessage } from './poll/PollMessage';
+import { RouteCard } from './route/RouteCard';
 import { MissingQuote, QuotedMessage } from './QuotedMessage';
 
 interface MessageContentProps {
@@ -45,11 +46,10 @@ export function MessageContent({ message, findMessage, polls, isOwn, showSender 
     case 'poll':
       return <PollMessage message={message} />;
 
-    // Temporary stand-in: the route card is built in a later step.
     case 'route':
       return (
-        <MessageBubble variant="card" senderName={senderName}>
-          <Text style={typography.body}>{getMessagePreview(message, polls)}</Text>
+        <MessageBubble variant={isOwn ? 'outgoing' : 'incoming'} senderName={senderName}>
+          <RouteCard route={message.route} />
         </MessageBubble>
       );
   }
