@@ -1,6 +1,7 @@
 import { ChartNoAxesColumn, Lock } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/ui';
 import { colors, spacing, typography } from '@/theme';
 import { formatWeekdayTime } from '@/utils/date';
 
@@ -66,19 +67,21 @@ export function PollCard({ poll, results, creatorName, memberCount, onVote, onEn
       </View>
 
       <View style={styles.footer}>
-        <View style={styles.footerText}>
-          <Text style={myOption ? typography.captionStrong : typography.caption}>{status}</Text>
-          <Text style={typography.caption}>
-            {totalVotes} of {memberCount} voted · {deadline}
+        <View style={styles.statusRow}>
+          <Text style={[myOption ? typography.captionStrong : typography.caption, styles.status]}>
+            {status}
           </Text>
+          {!isClosed && (
+            <Pressable accessibilityRole="button" onPress={onEnd} hitSlop={8}>
+              {({ pressed }) => (
+                <Text style={[styles.endText, pressed && styles.endPressed]}>End poll</Text>
+              )}
+            </Pressable>
+          )}
         </View>
-        {!isClosed && (
-          <Pressable accessibilityRole="button" onPress={onEnd} hitSlop={8}>
-            {({ pressed }) => (
-              <Text style={[styles.endText, pressed && styles.endPressed]}>End poll</Text>
-            )}
-          </Pressable>
-        )}
+        <Text style={typography.caption}>
+          {totalVotes} of {memberCount} voted · {deadline}
+        </Text>
       </View>
     </View>
   );
@@ -116,14 +119,16 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   footer: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: spacing.sm,
+    gap: spacing.xxs,
     marginTop: spacing.xxs,
   },
-  footerText: {
+  statusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  status: {
     flex: 1,
-    gap: spacing.xxs,
   },
   endText: {
     fontSize: 13,

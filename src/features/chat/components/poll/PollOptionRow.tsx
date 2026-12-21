@@ -1,7 +1,8 @@
 import { CircleCheck } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { Text } from '@/components/ui';
 import { colors, radius, spacing, typography } from '@/theme';
 
 import type { PollOptionResult } from '../../logic/poll';
@@ -26,18 +27,20 @@ export function PollOptionRow({ option, isHighlighted, disabled, onPress }: Poll
       accessibilityState={{ checked: option.isSelected, disabled }}
       accessibilityLabel={`${option.label}, ${voteLabel}`}
       style={({ pressed }) => [styles.container, pressed && styles.pressed]}>
-      {/* Result bar: width is the option's share of all votes, animated on change. */}
-      <Animated.View
-        style={[
-          styles.bar,
-          isHighlighted ? styles.barHighlighted : styles.barDefault,
-          {
-            width: `${Math.round(option.share * 100)}%`,
-            transitionProperty: 'width',
-            transitionDuration: 300,
-          },
-        ]}
-      />
+      {/* The track ignores the row's padding, so a 100% bar really fills the row. */}
+      <View style={styles.track}>
+        <Animated.View
+          style={[
+            styles.bar,
+            isHighlighted ? styles.barHighlighted : styles.barDefault,
+            {
+              width: `${Math.round(option.share * 100)}%`,
+              transitionProperty: 'width',
+              transitionDuration: 300,
+            },
+          ]}
+        />
+      </View>
 
       <View style={styles.label}>
         <Text style={[typography.bodyStrong, styles.labelText]}>{option.label}</Text>
@@ -66,9 +69,11 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.75,
   },
-  bar: {
+  track: {
     ...StyleSheet.absoluteFill,
-    right: undefined,
+  },
+  bar: {
+    height: '100%',
   },
   barDefault: {
     backgroundColor: colors.surfaceMuted,
