@@ -120,7 +120,6 @@ export function ChatScreen() {
     <View style={styles.container}>
       <ChatHeader
         title={GROUP.name}
-        emoji={GROUP.emoji}
         memberCount={MEMBERS.length}
         onBack={handleBack}
         onCall={showCallUnavailable}

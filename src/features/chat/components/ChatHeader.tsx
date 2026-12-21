@@ -5,9 +5,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IconButton, Text } from '@/components/ui';
 import { colors, radius, sizes, spacing, typography } from '@/theme';
 
+import { BootIcon } from './BootIcon';
+
 interface ChatHeaderProps {
   title: string;
-  emoji: string;
   memberCount: number;
   onBack: () => void;
   onCall: () => void;
@@ -17,7 +18,6 @@ interface ChatHeaderProps {
 
 export function ChatHeader({
   title,
-  emoji,
   memberCount,
   onBack,
   onCall,
@@ -31,13 +31,16 @@ export function ChatHeader({
       <IconButton icon={ChevronLeft} label="Back" onPress={onBack} size={26} />
 
       <Pressable style={styles.groupAvatar} accessible={false} onPress={onAvatarPress}>
-        <Text style={styles.groupEmoji}>{emoji}</Text>
+        <BootIcon size={24} />
       </Pressable>
 
       <View style={styles.titleBlock} accessible accessibilityRole="header">
-        <Text style={typography.title} numberOfLines={1}>
-          {title} {emoji}
-        </Text>
+        <View style={styles.titleRow}>
+          <Text style={[typography.title, styles.title]} numberOfLines={1}>
+            {title}
+          </Text>
+          <BootIcon size={18} />
+        </View>
         <Text style={typography.subtitle}>{memberCount} members</Text>
       </View>
 
@@ -67,10 +70,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: spacing.xs,
   },
-  groupEmoji: {
-    fontSize: 20,
-  },
   titleBlock: {
     flex: 1,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  title: {
+    flexShrink: 1,
   },
 });

@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Message } from '../types';
 
 /** Bump the version whenever the Message type or the seed changes; older saved data is then ignored. */
-const STORAGE_KEY = '@curemeabroad/chat/v8';
+const STORAGE_KEY = '@curemeabroad/chat/v9';
 
 export async function loadMessages(): Promise<Message[] | null> {
   try {

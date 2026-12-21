@@ -24,7 +24,7 @@ export function confirmResetDemo(onConfirm: () => void) {
 export function showGroupInfo(onReset: () => void) {
   const members = MEMBERS.map((member) => `• ${member.name}`).join('\n');
   Alert.alert(
-    `${GROUP.name} ${GROUP.emoji}`,
+    GROUP.name,
     `${MEMBERS.length} members\n${members}\n\nTip: tap the dots next to a message to reply or delete it.`,
     [
       { text: 'Reset demo data', style: 'destructive', onPress: () => confirmResetDemo(onReset) },

@@ -7,7 +7,6 @@ export const CURRENT_USER_ID: MemberId = 'me';
 
 export const GROUP = {
   name: 'Saturday hike',
-  emoji: '🥾',
 } as const;
 
 export const MEMBERS: readonly Member[] = [

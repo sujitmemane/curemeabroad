@@ -62,7 +62,7 @@ export function createHistory(now: number): Message[] {
   const { messages, day } = createScript(now);
 
   const idea = day(6);
-  idea.say('19:02', 'me', "Okay, I'm planning a hike this Saturday. Who's in? 🥾");
+  idea.say('19:02', 'me', "Okay, I'm planning a hike this Saturday. Who's in?");
   idea.say('19:05', 'sol', "I'm in!");
   idea.say('19:06', 'bea', 'Yes please, I need to get out of the city');
   idea.say('19:07', 'jonah', 'I said yes before you finished typing');
@@ -73,7 +73,7 @@ export function createHistory(now: number): Message[] {
   idea.say('19:22', 'me', "Morning it is. I'll put together some trail options tomorrow");
 
   const trail = day(5);
-  trail.say('08:15', 'me', 'Found three good ones. Vote by tonight please 🙏');
+  trail.say('08:15', 'me', 'Found three good ones. Vote by tonight please');
   trail.endedPoll('08:16', 'me', {
     question: 'Which trail?',
     options: [
@@ -114,7 +114,7 @@ export function createHistory(now: number): Message[] {
     },
   });
   invite.say('18:33', 'me', "7:30 is a placeholder, we'll vote on the start time closer to the day");
-  invite.say('18:40', 'tavi', "How steep is it? Haven't hiked in a while 😅", { key: 'steep' });
+  invite.say('18:40', 'tavi', "How steep is it? Haven't hiked in a while", { key: 'steep' });
   invite.say('18:44', 'bea', 'About 1,400 ft of climbing, mostly in the first half. Very doable', {
     replyTo: 'steep',
   });
@@ -147,7 +147,7 @@ export function createHistory(now: number): Message[] {
       bea: 'lunch-own',
     },
   });
-  food.say('17:30', 'tavi', 'Forecast says 40% chance of rain in the afternoon 🌧️', { key: 'rain' });
+  food.say('17:30', 'tavi', 'Forecast says 40% chance of rain in the afternoon', { key: 'rain' });
   food.say('17:33', 'me', "Then we start early and we're off the ridge by 1", { replyTo: 'rain' });
   food.say('22:02', 'me', "Sandwiches it is, I'll make them for everyone. Come help me pack on Friday?");
   food.event('22:03', 'me', {
