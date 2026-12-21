@@ -31,16 +31,42 @@ An offline group chat app for Android, built with React Native, Expo and TypeScr
 | npm | Included with Node.js |
 | Android device | Android 7 or newer |
 
-A local APK build also needs JDK 17 and the Android SDK (platform 37). A cloud build needs a free [Expo account](https://expo.dev/signup) instead.
+A local build also needs JDK 17 and the Android SDK (platform 37). A cloud build needs a free [Expo account](https://expo.dev/signup) instead.
 
 ## Run the app
 
+The project uses a development build: a debug version of this app that loads its code from your computer.
+
+**1. Install the dependencies**
+
 ```bash
 npm install
+```
+
+**2. Build and install the development build** (once)
+
+```bash
+npx expo run:android --device
+```
+
+This needs JDK 17, the Android SDK and a phone with USB debugging on. To build in the cloud instead:
+
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest build -p android --profile development
+```
+
+**3. Start the development server** (every time)
+
+```bash
 npx expo start
 ```
 
-Scan the QR code with an Expo Go version that supports SDK 58, or press `a` to open a connected Android device or emulator.
+Open the development build on the phone and choose the server, or scan the QR code. The phone and computer must be on the same network.
+
+Build again only after adding a library with native code, changing `app.json` or upgrading the Expo SDK. For a local build, run `npx expo prebuild --clean` first.
+
+To try the app without building it, run `npx expo start --go` and open it in an Expo Go version that supports SDK 58.
 
 Other commands:
 
@@ -51,7 +77,7 @@ npm run lint        # ESLint
 
 ## Build the APK
 
-Use either option. Both produce an installable `.apk`, not an `.aab`.
+This is the standalone release app, which runs without a computer. Use either option. Both produce an installable `.apk`, not an `.aab`.
 
 ### Option A: EAS Build (cloud)
 
@@ -92,7 +118,7 @@ Enable USB debugging, connect the phone, then run:
 adb install -r path/to/app-release.apk
 ```
 
-You can also copy the APK to the phone and open it there.
+You can also copy the APK to the phone and open it there. If Android reports a signature conflict, uninstall the development build first; both use the same app ID.
 
 ## Project structure
 
