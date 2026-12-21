@@ -1,3 +1,4 @@
+import type { Ref } from 'react';
 import { FlatList, StyleSheet } from 'react-native';
 
 import { spacing } from '@/theme';
@@ -11,13 +12,15 @@ import { MessageRow } from './MessageRow';
 interface MessageListProps {
   messages: Message[];
   polls: Record<PollId, Poll>;
+  onReply: (message: Message) => void;
+  listRef?: Ref<FlatList<MessageRowModel>>;
 }
 
 /**
  * Inverted list: the newest message sits at the bottom and the view
  * stays pinned there as messages arrive or the keyboard opens.
  */
-export function MessageList({ messages, polls }: MessageListProps) {
+export function MessageList({ messages, polls, onReply, listRef }: MessageListProps) {
   const rows = buildMessageRows(messages).reverse();
   const messagesById = new Map(messages.map((message) => [message.id, message]));
   const findMessage = (id: string) => messagesById.get(id);
@@ -30,7 +33,8 @@ export function MessageList({ messages, polls }: MessageListProps) {
         sender={getMember(message.senderId)}
         isOwn={isOwn}
         showAvatar={showAvatar}
-        startsGroup={showSender}>
+        startsGroup={showSender}
+        onReply={() => onReply(message)}>
         <MessageContent
           message={message}
           findMessage={findMessage}
@@ -44,6 +48,7 @@ export function MessageList({ messages, polls }: MessageListProps) {
 
   return (
     <FlatList
+      ref={listRef}
       inverted
       data={rows}
       keyExtractor={(row) => row.message.id}
