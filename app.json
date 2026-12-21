@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Group Chat",
+    "name": "CureMeAbroad",
     "slug": "curemeabroad",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,10 +8,11 @@
     "scheme": "curemeabroad",
     "userInterfaceStyle": "light",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/images/icon.png",
+      "bundleIdentifier": "com.curemeabroad.groupchat"
     },
     "android": {
-      "package": "com.sujitmemane.groupchat",
+      "package": "com.curemeabroad.groupchat",
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -31,7 +32,7 @@
         {
           "backgroundColor": "#FFFFFF",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 240
         }
       ]
     ],
