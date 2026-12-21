@@ -1,12 +1,24 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
+import { GROUP, useChat } from '@/features/chat';
 import { colors, typography } from '@/theme';
 
-/** Placeholder until the chat screen is built. */
+/** Temporary screen that proves the data layer loads; replaced by the chat UI in the next step. */
 export default function ChatRoute() {
+  const { isHydrated, messages, polls } = useChat();
+
   return (
     <View style={styles.container}>
-      <Text style={typography.title}>Saturday hike</Text>
+      {isHydrated ? (
+        <>
+          <Text style={typography.title}>{GROUP.name}</Text>
+          <Text style={typography.subtitle}>
+            {messages.length} messages · {Object.keys(polls).length} poll
+          </Text>
+        </>
+      ) : (
+        <ActivityIndicator color={colors.accent} />
+      )}
     </View>
   );
 }

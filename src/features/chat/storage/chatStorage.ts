@@ -1,0 +1,33 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import type { ChatData } from '../types';
+
+/** Bump the version whenever the shape of ChatData changes, so stale data is ignored. */
+const STORAGE_KEY = '@curemeabroad/chat/v1';
+
+function isChatData(value: unknown): value is ChatData {
+  if (typeof value !== 'object' || value === null) return false;
+  const data = value as Partial<ChatData>;
+  return Array.isArray(data.messages) && typeof data.polls === 'object' && data.polls !== null;
+}
+
+/** Returns saved chat data, or `null` when nothing (valid) has been saved yet. */
+export async function loadChatData(): Promise<ChatData | null> {
+  try {
+    const raw = await AsyncStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    return isChatData(parsed) ? parsed : null;
+  } catch (error) {
+    console.warn('[chatStorage] Failed to load saved chat, using demo data.', error);
+    return null;
+  }
+}
+
+export async function saveChatData(data: ChatData): Promise<void> {
+  try {
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (error) {
+    console.warn('[chatStorage] Failed to save chat.', error);
+  }
+}
