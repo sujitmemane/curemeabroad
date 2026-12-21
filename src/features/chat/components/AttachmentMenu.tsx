@@ -6,10 +6,11 @@ import {
   type LucideIcon,
 } from 'lucide-react-native';
 import { useEffect } from 'react';
-import { BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text } from '@/components/ui';
 import { colors, radius, spacing, typography } from '@/theme';
 
 export type AttachmentType = 'image' | 'poll' | 'event' | 'contact';

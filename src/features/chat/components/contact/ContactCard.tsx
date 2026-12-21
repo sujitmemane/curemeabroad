@@ -1,6 +1,7 @@
 import { MessageSquare, Phone } from 'lucide-react-native';
-import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/ui';
 import { colors, radius, spacing, typography } from '@/theme';
 
 import type { SharedContact } from '../../types';

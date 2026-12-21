@@ -2,7 +2,7 @@ import type { TextStyle } from 'react-native';
 
 import { colors } from './colors';
 
-/** Text presets. Uses the platform system font so the APK ships no font files. */
+/** Text presets. Rendered in Montserrat by the shared `Text` component. */
 export const typography = {
   title: { fontSize: 17, fontWeight: '600', color: colors.textPrimary },
   subtitle: { fontSize: 13, color: colors.textSecondary },

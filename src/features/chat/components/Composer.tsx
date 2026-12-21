@@ -5,7 +5,7 @@ import { useKeyboardState } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton } from '@/components/ui';
-import { colors, radius, sizes, spacing } from '@/theme';
+import { colors, fontFamilyFor, radius, sizes, spacing } from '@/theme';
 
 import { ReplyPreview } from './ReplyPreview';
 
@@ -119,6 +119,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     maxHeight: MAX_INPUT_HEIGHT,
+    fontFamily: fontFamilyFor(),
     fontSize: 15,
     color: colors.textPrimary,
     paddingTop: 6,

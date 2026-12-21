@@ -1,6 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
 
+import { Text } from '@/components/ui';
 import { colors, sizes, spacing, typography } from '@/theme';
 
 const DOT_SIZE = 5;

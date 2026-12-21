@@ -1,7 +1,7 @@
 import { X } from 'lucide-react-native';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { IconButton } from '@/components/ui';
+import { IconButton, Text } from '@/components/ui';
 import { colors, spacing, typography } from '@/theme';
 
 interface ReplyPreviewProps {

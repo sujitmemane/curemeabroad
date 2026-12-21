@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
-import { colors, radius, spacing } from '@/theme';
+import { Text } from '@/components/ui';
+import { colors, fontFamilyFor, radius, spacing } from '@/theme';
 
 interface TextFieldProps extends Omit<TextInputProps, 'style'> {
   label?: string;
@@ -45,6 +46,7 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    fontFamily: fontFamilyFor(),
     fontSize: 16,
     color: colors.textPrimary,
     paddingVertical: spacing.md,

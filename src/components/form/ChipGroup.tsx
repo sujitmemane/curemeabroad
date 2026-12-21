@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/ui';
 import { colors, radius, spacing } from '@/theme';
 
 interface ChipGroupProps<T extends string | number> {

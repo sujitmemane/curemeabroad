@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { FormScreen, TextField } from '@/components/form';
+import { Text } from '@/components/ui';
 import { colors, spacing } from '@/theme';
 
 import { ChatImage } from '../components/image/ChatImage';

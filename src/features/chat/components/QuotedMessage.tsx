@@ -1,5 +1,6 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/ui';
 import { colors, radius, spacing, typography } from '@/theme';
 
 interface QuotedMessageProps {

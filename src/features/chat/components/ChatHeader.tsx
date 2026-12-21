@@ -1,8 +1,8 @@
 import { ChevronLeft, Info, Phone } from 'lucide-react-native';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { IconButton } from '@/components/ui';
+import { IconButton, Text } from '@/components/ui';
 import { colors, radius, sizes, spacing, typography } from '@/theme';
 
 interface ChatHeaderProps {

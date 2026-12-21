@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { Plus, X } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ChipGroup, FormScreen, TextField } from '@/components/form';
-import { IconButton } from '@/components/ui';
+import { IconButton, Text } from '@/components/ui';
 import { colors, spacing } from '@/theme';
 
 import { POLL_LIMITS, validatePollDraft } from '../logic/drafts';

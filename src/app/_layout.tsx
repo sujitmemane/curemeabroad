@@ -1,12 +1,28 @@
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ChatProvider } from '@/features/chat';
-import { colors } from '@/theme';
+import { colors, fontAssets } from '@/theme';
+
+// Keep the splash up until the fonts are ready, so text never flashes in the system font.
+void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts(fontAssets);
+  // If a font fails to load, carry on with the system font rather than blocking the app.
+  const isReady = fontsLoaded || fontError !== null;
+
+  useEffect(() => {
+    if (isReady) void SplashScreen.hideAsync();
+  }, [isReady]);
+
+  if (!isReady) return null;
+
   return (
     <SafeAreaProvider>
       <KeyboardProvider>

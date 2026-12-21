@@ -1,6 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { avatarColors, sizes, type AvatarColor } from '@/theme';
+
+import { Text } from './Text';
 
 interface AvatarProps {
   name: string;

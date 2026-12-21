@@ -1,5 +1,6 @@
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
 
+import { Text } from '@/components/ui';
 import { colors, typography } from '@/theme';
 
 import { getMember } from '../data/seed';

@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
+import { Text } from '@/components/ui';
 import { colors, spacing, typography } from '@/theme';
 
 import type { ImageMessage } from '../../types';
