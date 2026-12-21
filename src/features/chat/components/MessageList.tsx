@@ -4,8 +4,9 @@ import { FlatList, StyleSheet } from 'react-native';
 import { spacing } from '@/theme';
 
 import { CURRENT_USER_ID, getMember } from '../data/seed';
-import { buildMessageRows, type MessageRowModel } from '../logic/messages';
+import { buildChatListItems, type ChatListItem } from '../logic/messages';
 import type { Message, Poll, PollId } from '../types';
+import { DateSeparator } from './DateSeparator';
 import { MessageContent } from './MessageContent';
 import { MessageRow } from './MessageRow';
 
@@ -13,7 +14,7 @@ interface MessageListProps {
   messages: Message[];
   polls: Record<PollId, Poll>;
   onReply: (message: Message) => void;
-  listRef?: Ref<FlatList<MessageRowModel>>;
+  listRef?: Ref<FlatList<ChatListItem>>;
   /** Rendered below the newest message, e.g. the typing indicator. */
   footer?: ReactElement;
 }
@@ -23,11 +24,13 @@ interface MessageListProps {
  * stays pinned there as messages arrive or the keyboard opens.
  */
 export function MessageList({ messages, polls, onReply, listRef, footer }: MessageListProps) {
-  const rows = buildMessageRows(messages).reverse();
+  const items = buildChatListItems(messages).reverse();
   const messagesById = new Map(messages.map((message) => [message.id, message]));
   const findMessage = (id: string) => messagesById.get(id);
 
-  const renderItem = ({ item }: { item: MessageRowModel }) => {
+  const renderItem = ({ item }: { item: ChatListItem }) => {
+    if (item.type === 'day') return <DateSeparator label={item.label} />;
+
     const { message, showSender, showAvatar } = item;
     const isOwn = message.senderId === CURRENT_USER_ID;
     return (
@@ -53,8 +56,8 @@ export function MessageList({ messages, polls, onReply, listRef, footer }: Messa
     <FlatList
       ref={listRef}
       inverted
-      data={rows}
-      keyExtractor={(row) => row.message.id}
+      data={items}
+      keyExtractor={(item) => item.key}
       renderItem={renderItem}
       // Inverted, so the "header" appears below the newest message.
       ListHeaderComponent={footer}

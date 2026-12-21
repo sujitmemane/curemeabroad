@@ -1,4 +1,5 @@
 import type { ChatData, Member, MemberId } from '../types';
+import { createHistory } from './history';
 
 /** The person using the app. */
 export const CURRENT_USER_ID: MemberId = 'me';
@@ -49,6 +50,8 @@ export function createSeedData(now: number = Date.now()): ChatData {
 
   return {
     messages: [
+      ...createHistory(now),
+      // Today: the conversation from the reference design.
       {
         id: 'seed-1',
         kind: 'text',

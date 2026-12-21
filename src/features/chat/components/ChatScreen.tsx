@@ -15,7 +15,7 @@ import { colors } from '@/theme';
 import { GROUP, MEMBERS, TYPING_MEMBER_ID, getMember } from '../data/seed';
 import { showGroupInfo, showUnavailable } from '../dialogs';
 import { useTypingSimulation } from '../hooks/useTypingSimulation';
-import { getMessagePreview, type MessageRowModel } from '../logic/messages';
+import { getMessagePreview, type ChatListItem } from '../logic/messages';
 import { useChat } from '../state/ChatProvider';
 import type { Message, MessageId } from '../types';
 import { ChatHeader } from './ChatHeader';
@@ -27,7 +27,7 @@ export function ChatScreen() {
   const { isHydrated, messages, polls, sendMessage, resetDemo } = useChat();
   const [replyToId, setReplyToId] = useState<MessageId | null>(null);
   const inputRef = useRef<TextInputInstance>(null);
-  const listRef = useRef<FlatList<MessageRowModel>>(null);
+  const listRef = useRef<FlatList<ChatListItem>>(null);
   const typing = useTypingSimulation(TYPING_MEMBER_ID, { startOnMount: true });
   const typingName = typing.typingMemberId ? getMember(typing.typingMemberId)?.name : undefined;
 

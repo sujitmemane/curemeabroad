@@ -2,8 +2,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import type { ChatData } from '../types';
 
-/** Bump the version whenever the shape of ChatData changes, so stale data is ignored. */
-const STORAGE_KEY = '@curemeabroad/chat/v1';
+/**
+ * Bump the version whenever the shape of ChatData or the seed conversation changes.
+ * Data saved under an older key is ignored and the new demo data loads instead.
+ *
+ * v2: seed now includes a week of message history.
+ */
+const STORAGE_KEY = '@curemeabroad/chat/v2';
 
 function isChatData(value: unknown): value is ChatData {
   if (typeof value !== 'object' || value === null) return false;
