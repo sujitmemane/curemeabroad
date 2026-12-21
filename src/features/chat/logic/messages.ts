@@ -68,5 +68,11 @@ export function getMessagePreview(message: Message, polls: Record<PollId, Poll>)
       return `Poll: ${polls[message.pollId]?.question ?? 'Poll'}`;
     case 'route':
       return `Route: ${message.route.name} · ${message.route.distanceMiles} mi`;
+    case 'event':
+      return `Event: ${message.event.title}`;
+    case 'contact':
+      return `Contact: ${message.contact.name}`;
+    case 'image':
+      return message.image.caption ? `Photo: ${message.image.caption}` : 'Photo';
   }
 }

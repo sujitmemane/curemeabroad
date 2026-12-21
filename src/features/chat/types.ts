@@ -40,7 +40,50 @@ export interface RouteMessage extends BaseMessage {
   route: Route;
 }
 
-export type Message = TextMessage | PollMessage | RouteMessage;
+export type RsvpResponse = 'going' | 'notGoing';
+
+export interface ChatEvent {
+  title: string;
+  /** Unix epoch, milliseconds. */
+  startsAt: number;
+  location?: string;
+  /** One response per member. */
+  rsvps: Record<MemberId, RsvpResponse>;
+}
+
+export interface EventMessage extends BaseMessage {
+  kind: 'event';
+  event: ChatEvent;
+}
+
+export interface SharedContact {
+  name: string;
+  phone: string;
+}
+
+export interface ContactMessage extends BaseMessage {
+  kind: 'contact';
+  contact: SharedContact;
+}
+
+/**
+ * Where an image comes from. Bundled images ship inside the app (always offline-safe);
+ * remote images are shared by URL and need a network the first time they load.
+ */
+export type ImageSource = { type: 'bundled'; key: string } | { type: 'remote'; uri: string };
+
+export interface ImageMessage extends BaseMessage {
+  kind: 'image';
+  image: { source: ImageSource; caption?: string };
+}
+
+export type Message =
+  | TextMessage
+  | PollMessage
+  | RouteMessage
+  | EventMessage
+  | ContactMessage
+  | ImageMessage;
 
 export interface PollOption {
   id: PollOptionId;

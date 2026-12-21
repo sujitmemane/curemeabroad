@@ -1,3 +1,5 @@
+import { nextWeekdayAt } from '@/utils/date';
+
 import type { ChatData, Member, MemberId } from '../types';
 import { createHistory } from './history';
 
@@ -30,16 +32,7 @@ export const TYPING_MEMBER_ID: MemberId = 'jonah';
 export const START_TIME_POLL_ID = 'poll-start-time';
 
 const MINUTE = 60_000;
-
-/** Next Friday at 21:00 local time, strictly after `now`. */
-function nextFridayEvening(now: number): number {
-  const date = new Date(now);
-  const FRIDAY = 5;
-  date.setDate(date.getDate() + ((FRIDAY - date.getDay() + 7) % 7));
-  date.setHours(21, 0, 0, 0);
-  if (date.getTime() <= now) date.setDate(date.getDate() + 7);
-  return date.getTime();
-}
+const FRIDAY = 5;
 
 /**
  * Builds the demo conversation from the reference design.
@@ -105,7 +98,7 @@ export function createSeedData(now: number = Date.now()): ChatData {
           tavi: 'opt-0900',
           sol: 'opt-0900',
         },
-        closesAt: nextFridayEvening(now),
+        closesAt: nextWeekdayAt(now, FRIDAY, 21),
         status: 'open',
       },
     },

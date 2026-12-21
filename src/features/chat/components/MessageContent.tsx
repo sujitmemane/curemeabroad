@@ -5,6 +5,9 @@ import { colors, typography } from '@/theme';
 import { getMember } from '../data/seed';
 import { getMessagePreview } from '../logic/messages';
 import type { Message, Poll, PollId } from '../types';
+import { ContactCard } from './contact/ContactCard';
+import { EventMessage } from './event/EventMessage';
+import { ImageMessageContent } from './image/ImageMessageContent';
 import { MessageBubble } from './MessageBubble';
 import { PollMessage } from './poll/PollMessage';
 import { RouteCard } from './route/RouteCard';
@@ -52,6 +55,19 @@ export function MessageContent({ message, findMessage, polls, isOwn, showSender 
           <RouteCard route={message.route} />
         </MessageBubble>
       );
+
+    case 'event':
+      return <EventMessage message={message} />;
+
+    case 'contact':
+      return (
+        <MessageBubble variant="card" senderName={senderName}>
+          <ContactCard contact={message.contact} />
+        </MessageBubble>
+      );
+
+    case 'image':
+      return <ImageMessageContent message={message} isOwn={isOwn} senderName={senderName} />;
   }
 }
 

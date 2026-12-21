@@ -1,4 +1,7 @@
-import type { MemberId, TextMessage } from '../types';
+import { nextWeekdayAt } from '@/utils/date';
+
+import type { MemberId, Message, TextMessage } from '../types';
+import { bundledImage } from './bundledImages';
 
 /** [daysAgo, 'HH:MM' (24h), sender, text, id of the message being replied to?] */
 type HistoryEntry = readonly [number, string, MemberId, string, string?];
@@ -66,13 +69,63 @@ function dayAt(now: number, daysAgo: number, time: string): number {
   return date.getTime();
 }
 
-export function createHistory(now: number): TextMessage[] {
-  return HISTORY.map(([daysAgo, time, senderId, text, replyToId], index) => ({
+const SATURDAY = 6;
+
+/** The shared contact and event in the history, so every message type appears in the demo. */
+function createRichHistory(now: number): Message[] {
+  return [
+    {
+      id: 'history-photo-falls',
+      kind: 'image',
+      senderId: 'sol',
+      image: { source: bundledImage('cedar-falls'), caption: 'Cedar Falls last spring' },
+      createdAt: dayAt(now, 5, '08:18'),
+    },
+    {
+      id: 'history-photo-ridge',
+      kind: 'image',
+      senderId: 'bea',
+      image: { source: bundledImage('ridge-view'), caption: 'The view from the top. Worth every step' },
+      createdAt: dayAt(now, 4, '18:46'),
+    },
+    {
+      id: 'history-photo-deer',
+      kind: 'image',
+      senderId: 'jonah',
+      image: { source: bundledImage('trailhead-deer'), caption: 'Met this one at the trailhead last time' },
+      createdAt: dayAt(now, 1, '09:15'),
+    },
+    {
+      id: 'history-contact',
+      kind: 'contact',
+      senderId: 'bea',
+      contact: { name: 'Ridge Loop Ranger Station', phone: '+1 555 014 7720' },
+      createdAt: dayAt(now, 3, '13:27'),
+    },
+    {
+      id: 'history-event',
+      kind: 'event',
+      senderId: 'mireille',
+      event: {
+        title: 'Post-hike dinner',
+        startsAt: nextWeekdayAt(now, SATURDAY, 18, 30),
+        location: "Juniper's, Main St",
+        rsvps: { mireille: 'going', bea: 'going', sol: 'going', tavi: 'notGoing' },
+      },
+      createdAt: dayAt(now, 1, '22:18'),
+    },
+  ];
+}
+
+/** Text history plus the rich messages, in time order. */
+export function createHistory(now: number): Message[] {
+  const text: TextMessage[] = HISTORY.map(([daysAgo, time, senderId, body, replyToId], index) => ({
     id: `history-${index}`,
     kind: 'text',
     senderId,
-    text,
+    text: body,
     replyToId,
     createdAt: dayAt(now, daysAgo, time),
   }));
+  return [...text, ...createRichHistory(now)].sort((a, b) => a.createdAt - b.createdAt);
 }

@@ -62,7 +62,7 @@ export function MessageList({ messages, polls, onReply, listRef, footer }: Messa
         isOwn={isOwn}
         showAvatar={showAvatar}
         startsGroup={showSender}
-        fill={message.kind === 'poll'}
+        fill={message.kind === 'poll' || message.kind === 'event'}
         onReply={() => onReply(message)}>
         <MessageContent
           message={message}

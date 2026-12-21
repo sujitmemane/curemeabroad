@@ -1,7 +1,9 @@
+import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   BackHandler,
+  Keyboard,
   Platform,
   StyleSheet,
   View,
@@ -12,20 +14,30 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 import { colors } from '@/theme';
 
-import { GROUP, MEMBERS, TYPING_MEMBER_ID, getMember } from '../data/seed';
+import { CURRENT_USER_ID, GROUP, MEMBERS, TYPING_MEMBER_ID, getMember } from '../data/seed';
 import { showGroupInfo, showUnavailable } from '../dialogs';
+import { useOnOwnMessageAdded } from '../hooks/useOnOwnMessageAdded';
 import { useTypingSimulation } from '../hooks/useTypingSimulation';
 import { getMessagePreview, type ChatListItem } from '../logic/messages';
 import { useChat } from '../state/ChatProvider';
 import type { Message, MessageId } from '../types';
+import { AttachmentMenu, type AttachmentType } from './AttachmentMenu';
 import { ChatHeader } from './ChatHeader';
 import { Composer } from './Composer';
 import { MessageList } from './MessageList';
 import { TypingIndicator } from './TypingIndicator';
 
+const CREATE_ROUTES = {
+  image: '/create/image',
+  poll: '/create/poll',
+  event: '/create/event',
+  contact: '/create/contact',
+} as const satisfies Record<AttachmentType, string>;
+
 export function ChatScreen() {
   const { isHydrated, messages, polls, sendMessage, resetDemo } = useChat();
   const [replyToId, setReplyToId] = useState<MessageId | null>(null);
+  const [isAttachmentMenuOpen, setIsAttachmentMenuOpen] = useState(false);
   const inputRef = useRef<TextInputInstance>(null);
   const listRef = useRef<FlatList<ChatListItem>>(null);
   const typing = useTypingSimulation(TYPING_MEMBER_ID, { startOnMount: true });
@@ -47,6 +59,12 @@ export function ChatScreen() {
 
   const scrollToLatest = () => listRef.current?.scrollToOffset({ offset: 0, animated: true });
 
+  // Any message you send (text, poll, event, contact): show it and have someone "respond".
+  useOnOwnMessageAdded(messages, CURRENT_USER_ID, () => {
+    scrollToLatest();
+    typing.simulate();
+  });
+
   const startReply = (message: Message) => {
     setReplyToId(message.id);
     inputRef.current?.focus();
@@ -54,12 +72,18 @@ export function ChatScreen() {
 
   const handleSend = (text: string) => {
     const sent = sendMessage(text, replyTo?.id);
-    if (sent) {
-      setReplyToId(null);
-      scrollToLatest();
-      typing.simulate(); // Someone "responds" to the new message.
-    }
+    if (sent) setReplyToId(null);
     return sent;
+  };
+
+  const openAttachmentMenu = () => {
+    Keyboard.dismiss();
+    setIsAttachmentMenuOpen(true);
+  };
+
+  const handleAttachmentSelect = (type: AttachmentType) => {
+    setIsAttachmentMenuOpen(false);
+    router.push(CREATE_ROUTES[type]);
   };
 
   const handleReset = () => {
@@ -96,7 +120,7 @@ export function ChatScreen() {
           <Composer
             inputRef={inputRef}
             onSend={handleSend}
-            onAttach={() => showUnavailable('attachment')}
+            onAttach={openAttachmentMenu}
             replyTo={
               replyTo
                 ? {
@@ -112,6 +136,12 @@ export function ChatScreen() {
         <View style={styles.loading}>
           <ActivityIndicator color={colors.accent} />
         </View>
+      )}
+      {isAttachmentMenuOpen && (
+        <AttachmentMenu
+          onSelect={handleAttachmentSelect}
+          onClose={() => setIsAttachmentMenuOpen(false)}
+        />
       )}
     </View>
   );

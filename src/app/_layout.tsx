@@ -16,8 +16,22 @@ export default function RootLayout() {
             screenOptions={{
               headerShown: false,
               contentStyle: { backgroundColor: colors.background },
-            }}
-          />
+            }}>
+            <Stack.Screen name="index" />
+            {/* "+" menu forms slide up over the chat. */}
+            <Stack.Screen name="create/poll" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="create/event" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="create/contact" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="create/image" options={{ presentation: 'modal' }} />
+            <Stack.Screen
+              name="image/[id]"
+              options={{
+                presentation: 'fullScreenModal',
+                animation: 'fade',
+                contentStyle: { backgroundColor: '#000000' },
+              }}
+            />
+          </Stack>
         </ChatProvider>
       </KeyboardProvider>
     </SafeAreaProvider>

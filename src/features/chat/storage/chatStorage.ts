@@ -7,8 +7,10 @@ import type { ChatData } from '../types';
  * Data saved under an older key is ignored and the new demo data loads instead.
  *
  * v2: seed now includes a week of message history.
+ * v3: event and contact message types (and seeded examples).
+ * v4: image messages (bundled seed photos + shared links).
  */
-const STORAGE_KEY = '@curemeabroad/chat/v2';
+const STORAGE_KEY = '@curemeabroad/chat/v4';
 
 function isChatData(value: unknown): value is ChatData {
   if (typeof value !== 'object' || value === null) return false;

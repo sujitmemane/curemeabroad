@@ -4,10 +4,9 @@ import { GROUP, MEMBERS } from './data/seed';
 
 /** Every native dialog the chat feature shows, kept in one place. */
 
-export function showUnavailable(feature: 'call' | 'attachment' | 'navigation') {
+export function showUnavailable(feature: 'call' | 'navigation') {
   const copy = {
     call: ['Calls unavailable', 'Group calls are not part of this offline demo.'],
-    attachment: ['Attachments unavailable', 'Sharing files is not part of this offline demo.'],
     navigation: [GROUP.name, 'This demo only has one conversation.'],
   } as const;
   const [title, message] = copy[feature];

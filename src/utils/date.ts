@@ -17,6 +17,26 @@ export function formatWeekdayTime(timestamp: number): string {
   return `${WEEKDAYS_SHORT[new Date(timestamp).getDay()]} ${formatTime(timestamp)}`;
 }
 
+/** "Sat, Dec 26". */
+export function formatShortDate(timestamp: number): string {
+  const date = new Date(timestamp);
+  return `${WEEKDAYS_SHORT[date.getDay()]}, ${MONTHS[date.getMonth()]} ${date.getDate()}`;
+}
+
+/** "DEC", for calendar tiles. */
+export function formatMonthAbbrev(timestamp: number): string {
+  return MONTHS[new Date(timestamp).getMonth()].toUpperCase();
+}
+
+/** Next given weekday (0 = Sunday) at hh:mm local time, strictly after `now`. */
+export function nextWeekdayAt(now: number, weekday: number, hours: number, minutes = 0): number {
+  const date = new Date(now);
+  date.setDate(date.getDate() + ((weekday - date.getDay() + 7) % 7));
+  date.setHours(hours, minutes, 0, 0);
+  if (date.getTime() <= now) date.setDate(date.getDate() + 7);
+  return date.getTime();
+}
+
 function startOfDay(timestamp: number): number {
   const date = new Date(timestamp);
   date.setHours(0, 0, 0, 0);
@@ -39,6 +59,6 @@ export function formatDayLabel(timestamp: number, now: number = Date.now()): str
   if (days === 0) return 'Today';
   if (days === 1) return 'Yesterday';
   if (days > 1 && days < 7) return WEEKDAYS[date.getDay()];
-  const label = `${WEEKDAYS_SHORT[date.getDay()]}, ${MONTHS[date.getMonth()]} ${date.getDate()}`;
+  const label = formatShortDate(timestamp);
   return date.getFullYear() === new Date(now).getFullYear() ? label : `${label}, ${date.getFullYear()}`;
 }
