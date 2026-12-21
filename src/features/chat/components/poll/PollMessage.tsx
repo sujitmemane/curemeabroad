@@ -1,8 +1,9 @@
-import { Alert, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import { typography } from '@/theme';
 
 import { CURRENT_USER_ID, MEMBERS, getMember } from '../../data/seed';
+import { confirmEndPoll } from '../../dialogs';
 import { getPollResults } from '../../logic/poll';
 import { useChat } from '../../state/ChatProvider';
 import type { PollMessage as PollMessageType } from '../../types';
@@ -22,12 +23,6 @@ export function PollMessage({ message }: { message: PollMessageType }) {
     );
   }
 
-  const confirmEnd = () =>
-    Alert.alert('End poll?', 'Votes will be final and nobody can change them.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'End poll', style: 'destructive', onPress: () => closePoll(poll.id) },
-    ]);
-
   return (
     <MessageBubble variant="card">
       <PollCard
@@ -36,7 +31,7 @@ export function PollMessage({ message }: { message: PollMessageType }) {
         creatorName={getMember(message.senderId)?.name ?? 'Unknown'}
         memberCount={MEMBERS.length}
         onVote={(optionId) => votePoll(poll.id, optionId)}
-        onEnd={confirmEnd}
+        onEnd={() => confirmEndPoll(() => closePoll(poll.id))}
       />
     </MessageBubble>
   );

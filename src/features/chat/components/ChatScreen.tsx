@@ -1,7 +1,6 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   BackHandler,
   Platform,
   StyleSheet,
@@ -14,6 +13,7 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { colors } from '@/theme';
 
 import { GROUP, MEMBERS, TYPING_MEMBER_ID, getMember } from '../data/seed';
+import { showGroupInfo, showUnavailable } from '../dialogs';
 import { useTypingSimulation } from '../hooks/useTypingSimulation';
 import { getMessagePreview, type MessageRowModel } from '../logic/messages';
 import { useChat } from '../state/ChatProvider';
@@ -24,7 +24,7 @@ import { MessageList } from './MessageList';
 import { TypingIndicator } from './TypingIndicator';
 
 export function ChatScreen() {
-  const { isHydrated, messages, polls, sendMessage } = useChat();
+  const { isHydrated, messages, polls, sendMessage, resetDemo } = useChat();
   const [replyToId, setReplyToId] = useState<MessageId | null>(null);
   const inputRef = useRef<TextInputInstance>(null);
   const listRef = useRef<FlatList<MessageRowModel>>(null);
@@ -33,6 +33,19 @@ export function ChatScreen() {
 
   // Derived, so a reply target that no longer exists simply drops reply mode.
   const replyTo = replyToId ? messages.find((message) => message.id === replyToId) : undefined;
+  const isReplying = replyTo !== undefined;
+
+  // Android back button: leave reply mode before leaving the app.
+  useEffect(() => {
+    if (!isReplying) return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      setReplyToId(null);
+      return true;
+    });
+    return () => subscription.remove();
+  }, [isReplying]);
+
+  const scrollToLatest = () => listRef.current?.scrollToOffset({ offset: 0, animated: true });
 
   const startReply = (message: Message) => {
     setReplyToId(message.id);
@@ -43,26 +56,23 @@ export function ChatScreen() {
     const sent = sendMessage(text, replyTo?.id);
     if (sent) {
       setReplyToId(null);
-      listRef.current?.scrollToOffset({ offset: 0, animated: true });
+      scrollToLatest();
       typing.simulate(); // Someone "responds" to the new message.
     }
     return sent;
   };
 
+  const handleReset = () => {
+    setReplyToId(null);
+    resetDemo();
+    scrollToLatest();
+  };
+
   const handleBack = () => {
     // Single-screen demo: "back" leaves the app on Android, as the system back button would.
     if (Platform.OS === 'android') BackHandler.exitApp();
-    else Alert.alert(GROUP.name, 'This demo only has one conversation.');
+    else showUnavailable('navigation');
   };
-
-  const handleCall = () =>
-    Alert.alert('Calls unavailable', 'Group calls are not part of this offline demo.');
-
-  const handleAttach = () =>
-    Alert.alert('Attachments unavailable', 'Sharing files is not part of this offline demo.');
-
-  const handleInfo = () =>
-    Alert.alert(`${GROUP.name} ${GROUP.emoji}`, MEMBERS.map((member) => member.name).join('\n'));
 
   return (
     <View style={styles.container}>
@@ -71,8 +81,8 @@ export function ChatScreen() {
         emoji={GROUP.emoji}
         memberCount={MEMBERS.length}
         onBack={handleBack}
-        onCall={handleCall}
-        onInfo={handleInfo}
+        onCall={() => showUnavailable('call')}
+        onInfo={() => showGroupInfo(handleReset)}
       />
       {isHydrated ? (
         <KeyboardAvoidingView behavior="padding" style={styles.body}>
@@ -86,7 +96,7 @@ export function ChatScreen() {
           <Composer
             inputRef={inputRef}
             onSend={handleSend}
-            onAttach={handleAttach}
+            onAttach={() => showUnavailable('attachment')}
             replyTo={
               replyTo
                 ? {
