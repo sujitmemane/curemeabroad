@@ -1,64 +1,10 @@
 import { nextWeekdayAt } from '@/utils/date';
 
-import type { MemberId, Message, TextMessage } from '../types';
-import { bundledImage } from './bundledImages';
+import type { ChatData, ChatEvent, MemberId, Message, Poll, SharedContact } from '../types';
+import { type BundledImageKey, bundledImage } from './bundledImages';
 
-/** [daysAgo, 'HH:MM' (24h), sender, text, id of the message being replied to?] */
-type HistoryEntry = readonly [number, string, MemberId, string, string?];
-
-/**
- * The week of planning that leads up to today's conversation.
- * Each entry's id is `history-<index>`, which is what replies point at.
- */
-const HISTORY: readonly HistoryEntry[] = [
-  // 6 days ago: the idea
-  [6, '19:02', 'mireille', 'Anyone up for a hike this Saturday? Weather looks decent so far 🌤️'],
-  [6, '19:05', 'sol', "I'm in!"],
-  [6, '19:06', 'bea', 'Yes please, I need to get out of the city'],
-  [6, '19:10', 'me', 'Count me in. Somewhere under 10 miles?'],
-  [6, '19:12', 'mireille', "Agreed, nothing crazy. Let's keep it under 8", 'history-3'],
-  [6, '19:20', 'tavi', "I'm in too, but I can only do the morning"],
-  [6, '19:21', 'jonah', 'Same here, I have a thing at 4'],
-
-  // 5 days ago: picking a trail
-  [5, '08:15', 'bea', 'Shortlist: Ridge Loop (7.2 mi), Cedar Falls (5.5 mi), Lakeshore Trail (9 mi)'],
-  [5, '08:17', 'sol', "Cedar Falls is gorgeous but it's packed on weekends"],
-  [5, '08:30', 'tavi', 'Lakeshore is a bit long for a morning'],
-  [5, '08:42', 'me', 'Ridge Loop gets my vote, the views at the top are worth it', 'history-7'],
-  [5, '09:05', 'mireille', 'Ridge Loop it is then?'],
-  [5, '09:06', 'jonah', '👍'],
-  [5, '12:30', 'bea', "I'll share the route map closer to the day"],
-
-  // 4 days ago: difficulty and lunch
-  [4, '18:40', 'tavi', "How steep is Ridge Loop? Haven't hiked in a while 😅"],
-  [4, '18:44', 'bea', 'About 1,400 ft of climbing, mostly in the first half. Very doable', 'history-14'],
-  [4, '18:45', 'tavi', "Okay, that's fine"],
-  [4, '21:10', 'sol', 'Should we do lunch at the top?'],
-  [4, '21:12', 'me', "Yes! I'll bring sandwiches for everyone"],
-  [4, '21:13', 'mireille', "You're the best"],
-
-  // 3 days ago: gear
-  [3, '07:55', 'jonah', 'Gear check: anyone have spare trekking poles?'],
-  [3, '08:02', 'mireille', "I have two pairs, I'll bring the extra"],
-  [3, '08:03', 'jonah', 'Legend, thanks', 'history-21'],
-  [3, '13:20', 'sol', "Don't forget sunscreen, the ridge has no shade"],
-  [3, '13:25', 'bea', 'And layers, it gets windy up there'],
-
-  // 2 days ago: weather and rides
-  [2, '17:30', 'tavi', 'Forecast says 40% chance of rain in the afternoon 🌧️'],
-  [2, '17:33', 'me', 'Another reason to start early', 'history-25'],
-  [2, '17:35', 'mireille', "Let's aim to be off the ridge by 1"],
-  [2, '17:36', 'sol', 'Works for me'],
-  [2, '20:05', 'jonah', "Who needs a ride? I've got 3 seats"],
-
-  // Yesterday: final details
-  [1, '09:10', 'bea', 'I can drive too if we need a second car'],
-  [1, '09:12', 'me', "I'll ride with Jonah if there's space"],
-  [1, '09:13', 'jonah', 'Saved you a seat', 'history-31'],
-  [1, '18:45', 'tavi', "I'll set up a poll for the start time"],
-  [1, '18:50', 'sol', 'Thanks Tavi'],
-  [1, '22:15', 'mireille', 'Packing my bag already, so excited'],
-];
+const FRIDAY = 5;
+const SATURDAY = 6;
 
 /** Local-time timestamp for `hh:mm` on the day `daysAgo` days before `now`. */
 function dayAt(now: number, daysAgo: number, time: string): number {
@@ -69,63 +15,173 @@ function dayAt(now: number, daysAgo: number, time: string): number {
   return date.getTime();
 }
 
-const SATURDAY = 6;
+/** Collects messages for one day at a time, so the script below reads like the chat itself. */
+function createScript(now: number) {
+  const data: ChatData = { messages: [], polls: {} };
+  const add = (message: Message) => data.messages.push(message);
 
-/** The shared contact and event in the history, so every message type appears in the demo. */
-function createRichHistory(now: number): Message[] {
-  return [
-    {
-      id: 'history-photo-falls',
-      kind: 'image',
-      senderId: 'sol',
-      image: { source: bundledImage('cedar-falls'), caption: 'Cedar Falls last spring' },
-      createdAt: dayAt(now, 5, '08:18'),
-    },
-    {
-      id: 'history-photo-ridge',
-      kind: 'image',
-      senderId: 'bea',
-      image: { source: bundledImage('ridge-view'), caption: 'The view from the top. Worth every step' },
-      createdAt: dayAt(now, 4, '18:46'),
-    },
-    {
-      id: 'history-photo-deer',
-      kind: 'image',
-      senderId: 'jonah',
-      image: { source: bundledImage('trailhead-deer'), caption: 'Met this one at the trailhead last time' },
-      createdAt: dayAt(now, 1, '09:15'),
-    },
-    {
-      id: 'history-contact',
-      kind: 'contact',
-      senderId: 'bea',
-      contact: { name: 'Ridge Loop Ranger Station', phone: '+1 555 014 7720' },
-      createdAt: dayAt(now, 3, '13:27'),
-    },
-    {
-      id: 'history-event',
-      kind: 'event',
-      senderId: 'mireille',
-      event: {
-        title: 'Post-hike dinner',
-        startsAt: nextWeekdayAt(now, SATURDAY, 18, 30),
-        location: "Juniper's, Main St",
-        rsvps: { mireille: 'going', bea: 'going', sol: 'going', tavi: 'notGoing' },
+  const day = (daysAgo: number) => {
+    /** Fields every message shares. Only messages that get quoted need a readable `key`. */
+    const base = (time: string, senderId: MemberId, key = String(data.messages.length)) => ({
+      id: `history-${key}`,
+      senderId,
+      createdAt: dayAt(now, daysAgo, time),
+    });
+
+    return {
+      say: (
+        time: string,
+        senderId: MemberId,
+        text: string,
+        { key, replyTo }: { key?: string; replyTo?: string } = {},
+      ) =>
+        add({
+          ...base(time, senderId, key),
+          kind: 'text',
+          text,
+          replyToId: replyTo && `history-${replyTo}`,
+        }),
+      photo: (time: string, senderId: MemberId, image: BundledImageKey, caption: string) =>
+        add({ ...base(time, senderId), kind: 'image', image: { source: bundledImage(image), caption } }),
+      contact: (time: string, senderId: MemberId, contact: SharedContact) =>
+        add({ ...base(time, senderId), kind: 'contact', contact }),
+      event: (time: string, senderId: MemberId, event: ChatEvent) =>
+        add({ ...base(time, senderId), kind: 'event', event }),
+      /** A poll that has already ended. */
+      endedPoll: (time: string, senderId: MemberId, poll: Omit<Poll, 'closesAt' | 'status'>) => {
+        data.polls[poll.id] = { ...poll, closesAt: dayAt(now, daysAgo, '22:00'), status: 'closed' };
+        add({ ...base(time, senderId), kind: 'poll', pollId: poll.id });
       },
-      createdAt: dayAt(now, 1, '22:18'),
-    },
-  ];
+    };
+  };
+
+  return { data, day };
 }
 
-/** Text history plus the rich messages, in time order. */
-export function createHistory(now: number): Message[] {
-  const text: TextMessage[] = HISTORY.map(([daysAgo, time, senderId, body, replyToId], index) => ({
-    id: `history-${index}`,
-    kind: 'text',
-    senderId,
-    text: body,
-    replyToId,
-    createdAt: dayAt(now, daysAgo, time),
-  }));
-  return [...text, ...createRichHistory(now)].sort((a, b) => a.createdAt - b.createdAt);
+/**
+ * The week of planning that leads up to today's conversation.
+ * The current user ('me') runs the show: they ask, poll, schedule and share contacts.
+ */
+export function createHistory(now: number): ChatData {
+  const { data, day } = createScript(now);
+
+  const idea = day(6);
+  idea.say('19:02', 'me', "Okay, I'm planning a hike this Saturday. Who's in? 🥾");
+  idea.say('19:05', 'sol', "I'm in!");
+  idea.say('19:06', 'bea', 'Yes please, I need to get out of the city');
+  idea.say('19:07', 'jonah', 'I said yes before you finished typing');
+  idea.say('19:10', 'me', 'Mireille, Tavi, you two free?');
+  idea.say('19:12', 'mireille', "Free! Nothing crazy though, let's keep it under 8 miles", { key: 'under-8' });
+  idea.say('19:13', 'me', 'Deal, under 8 miles', { replyTo: 'under-8' });
+  idea.say('19:20', 'tavi', "I'm in too, but I can only do the morning");
+  idea.say('19:22', 'me', "Morning it is. I'll put together some trail options tomorrow");
+
+  const trail = day(5);
+  trail.say('08:15', 'me', 'Found three good ones. Vote by tonight please 🙏');
+  trail.endedPoll('08:16', 'me', {
+    id: 'poll-trail',
+    question: 'Which trail?',
+    options: [
+      { id: 'trail-ridge', label: 'Ridge Loop' },
+      { id: 'trail-cedar', label: 'Cedar Falls' },
+      { id: 'trail-lakeshore', label: 'Lakeshore' },
+    ],
+    votes: {
+      me: 'trail-ridge',
+      mireille: 'trail-ridge',
+      bea: 'trail-ridge',
+      jonah: 'trail-ridge',
+      sol: 'trail-cedar',
+      tavi: 'trail-cedar',
+    },
+  });
+  trail.say('08:17', 'sol', "Cedar Falls is gorgeous but it's packed on weekends");
+  trail.photo('08:18', 'sol', 'cedar-falls', 'Cedar Falls last spring');
+  trail.say('08:30', 'tavi', 'Lakeshore is a bit long for a morning');
+  trail.say('22:01', 'me', "Poll's closed, Ridge Loop wins! Bea, can you share the route on the day?", {
+    key: 'ridge-wins',
+  });
+  trail.say('22:04', 'bea', 'On it', { replyTo: 'ridge-wins' });
+
+  const invite = day(4);
+  invite.say('18:30', 'me', "It's official. Tap Going so I have a headcount");
+  invite.event('18:31', 'me', {
+    title: 'Ridge Loop hike',
+    startsAt: nextWeekdayAt(now, SATURDAY, 7, 30),
+    location: 'Ridge Loop trailhead',
+    rsvps: {
+      me: 'going',
+      mireille: 'going',
+      jonah: 'going',
+      tavi: 'going',
+      bea: 'going',
+      sol: 'going',
+    },
+  });
+  invite.say('18:33', 'me', "7:30 is a placeholder, we'll vote on the start time closer to the day");
+  invite.say('18:40', 'tavi', "How steep is it? Haven't hiked in a while 😅", { key: 'steep' });
+  invite.say('18:44', 'bea', 'About 1,400 ft of climbing, mostly in the first half. Very doable', {
+    replyTo: 'steep',
+  });
+  invite.photo('18:46', 'bea', 'ridge-view', 'The view from the top. Worth every step');
+  invite.say('18:50', 'me', "We'll go at your pace Tavi, no rush");
+
+  const gear = day(3);
+  gear.say('07:50', 'me', 'Gear check! What is everyone missing?');
+  gear.say('07:55', 'jonah', 'Trekking poles. I wore mine out', { key: 'poles' });
+  gear.say('08:02', 'mireille', "I have two pairs, I'll bring the extra", { replyTo: 'poles' });
+  gear.say('13:20', 'sol', "Don't forget sunscreen, the ridge has no shade");
+  gear.say('13:26', 'me', 'Called the ranger station, the trail is open. Save their number just in case');
+  gear.contact('13:27', 'me', { name: 'Ranger Station', phone: '+1 303 555 0142' });
+  gear.say('13:31', 'mireille', 'You think of everything');
+
+  const food = day(2);
+  food.say('12:10', 'me', 'Next up: food');
+  food.endedPoll('12:11', 'me', {
+    id: 'poll-lunch',
+    question: 'Lunch at the top?',
+    options: [
+      { id: 'lunch-sandwiches', label: 'Sandwiches' },
+      { id: 'lunch-own', label: 'Bring your own' },
+    ],
+    votes: {
+      me: 'lunch-sandwiches',
+      mireille: 'lunch-sandwiches',
+      jonah: 'lunch-sandwiches',
+      sol: 'lunch-sandwiches',
+      tavi: 'lunch-sandwiches',
+      bea: 'lunch-own',
+    },
+  });
+  food.say('17:30', 'tavi', 'Forecast says 40% chance of rain in the afternoon 🌧️', { key: 'rain' });
+  food.say('17:33', 'me', "Then we start early and we're off the ridge by 1", { replyTo: 'rain' });
+  food.say('22:02', 'me', "Sandwiches it is, I'll make them for everyone. Come help me pack on Friday?");
+  food.event('22:03', 'me', {
+    title: 'Packing night',
+    startsAt: nextWeekdayAt(now, FRIDAY, 19),
+    location: 'My place',
+    rsvps: { me: 'going', sol: 'going', jonah: 'going', bea: 'notGoing' },
+  });
+  food.say('22:04', 'jonah', "I'm outside");
+  food.say('22:05', 'me', "Jonah it's not Friday");
+
+  const finalDetails = day(1);
+  finalDetails.say('09:10', 'me', 'Who can drive on Saturday?', { key: 'drivers' });
+  finalDetails.say('09:12', 'bea', 'I can if we need a second car', { replyTo: 'drivers' });
+  finalDetails.photo('09:15', 'jonah', 'trailhead-deer', 'Met this one at the trailhead last time');
+  finalDetails.say('18:20', 'me', "Booked us a table for after. We'll have earned it");
+  finalDetails.event('18:21', 'me', {
+    title: 'Post-hike dinner',
+    startsAt: nextWeekdayAt(now, SATURDAY, 18, 30),
+    location: "Juniper's, Main St",
+    rsvps: { me: 'going', mireille: 'going', bea: 'going', sol: 'going', tavi: 'notGoing' },
+  });
+  finalDetails.contact('18:22', 'me', { name: "Juniper's", phone: '+1 303 555 0178' });
+  finalDetails.say('18:45', 'me', 'Last thing is the start time. Tavi, can you put up a poll tomorrow?', {
+    key: 'start-poll',
+  });
+  finalDetails.say('18:47', 'tavi', 'Will do, boss', { replyTo: 'start-poll' });
+  finalDetails.say('22:15', 'mireille', 'Best organised hike ever. Packing my bag already');
+
+  return data;
 }

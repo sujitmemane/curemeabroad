@@ -88,6 +88,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   labelText: {
+    flexShrink: 1,
     fontWeight: '500',
   },
   result: {

@@ -40,10 +40,11 @@ const FRIDAY = 5;
  */
 export function createSeedData(now: number = Date.now()): ChatData {
   const at = (minutesAgo: number) => now - minutesAgo * MINUTE;
+  const history = createHistory(now);
 
   return {
     messages: [
-      ...createHistory(now),
+      ...history.messages,
       // Today: the conversation from the reference design.
       {
         id: 'seed-1',
@@ -83,6 +84,7 @@ export function createSeedData(now: number = Date.now()): ChatData {
       },
     ],
     polls: {
+      ...history.polls,
       [START_TIME_POLL_ID]: {
         id: START_TIME_POLL_ID,
         question: 'Start time Saturday?',

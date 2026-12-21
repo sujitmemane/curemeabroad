@@ -9,8 +9,9 @@ import type { ChatData } from '../types';
  * v2: seed now includes a week of message history.
  * v3: event and contact message types (and seeded examples).
  * v4: image messages (bundled seed photos + shared links).
+ * v5: the current user organises the week (own polls, events and contacts).
  */
-const STORAGE_KEY = '@curemeabroad/chat/v4';
+const STORAGE_KEY = '@curemeabroad/chat/v5';
 
 function isChatData(value: unknown): value is ChatData {
   if (typeof value !== 'object' || value === null) return false;
