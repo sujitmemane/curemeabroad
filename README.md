@@ -1,57 +1,68 @@
-# CureMeAbroad Group Chat
+# 🥾 CureMeAbroad Group Chat
 
 An offline group chat app for Android, built with React Native, Expo and TypeScript for the React Native Developer Assignment. Everything is stored on the device. There is no backend, login or external API.
 
-## Features
+## ✨ Features
 
 **Required by the assignment**
 
-- Group chat with sender names, avatars, day separators and a message composer
-- Send messages; empty messages are rejected and the input clears after sending
-- Quoted replies, with a preview above the composer that can be cancelled
-- "Start time Saturday?" poll: vote, change your vote, live counts, result bars and a closed state
-- Route card with a locally drawn illustration
-- Typing indicator, simulated with a timer
-- Messages, replies, votes and poll status are restored after a restart
-- Reset demo data: tap **ⓘ** in the header, then **Reset demo data**
+- 💬 Group chat with sender names, avatars, day separators and a message composer
+- ✉️ Send messages; empty messages are rejected and the input clears after sending
+- ↩️ Quoted replies, with a preview above the composer that can be cancelled
+- 📊 "Start time Saturday?" poll: vote, change your vote, live counts, result bars and a closed state
+- 🗺️ Route card with a locally drawn illustration
+- ⌨️ Typing indicator, simulated with a timer
+- 💾 Messages, replies, votes and poll status are restored after a restart
+- 🔄 Reset demo data: tap **ⓘ** in the header, then **Reset demo data**
 
 **Extras**
 
-- Create polls and events, and share contacts and photos, from the **+** button
-- A three-dot menu on every message: reply to any message, delete your own
-- Group members answer your messages with simulated replies
-- A button that jumps back to the latest message
-- A few intentional jokes: the header back arrow, the call button, and tapping the group avatar five times
+- ➕ Create polls and events, and share contacts and photos, from the **+** button
+- 🗑️ A three-dot menu on every message: reply to any message, delete your own
+- 🤖 Group members answer your messages with simulated replies
+- ⬇️ A button that jumps back to the latest message
+- 😄 A few intentional jokes: the header back arrow, the call button, and tapping the group avatar five times
 
-## Install the APK
+## 📲 Install the APK
 
-You need a phone with Android 7 or newer. The app works without a computer or an internet connection once it is installed.
+You need a phone with Android 7 or newer.
 
-**On the phone**
+**[⬇️ Download the APK](https://expo.dev/accounts/sujeethmemane/projects/curemeabroad/builds/02b9dfcc-9ebe-4f2f-8d26-b3d6676f8a10)**
 
-1. Copy `app-release.apk` from the submission folder to the phone.
-2. Open it from the Files app.
-3. If Android blocks it, tap **Settings**, turn on **Allow from this source**, then go back.
-4. Tap **Install**, then **Open**.
+1. Open the link above on your Android phone and tap **Install** to download the APK.
+2. Open the downloaded file. If Android asks, allow installs from your browser.
+3. Tap **Install**, then **Open**.
 
 If Play Protect shows a warning, choose to install anyway. It appears because the app does not come from the Play Store.
 
 **From a computer**
 
-Turn on USB debugging on the phone, connect it, then run:
+Download the APK from the same link, turn on USB debugging on the phone, connect it, then run:
 
 ```bash
-adb install -r app-release.apk
+adb install -r path/to/downloaded.apk
 ```
 
 **If it does not install**
 
 - "App not installed" or a signature conflict: uninstall any earlier copy of CureMeAbroad, then try again.
-- "There was a problem parsing the package": copy the file again, and check that the phone runs Android 7 or newer.
+- "There was a problem parsing the package": download the file again, and check that the phone runs Android 7 or newer.
 
-The APK was built with EAS Build. [Build page](https://expo.dev/accounts/sujeethmemane/projects/curemeabroad/builds/cc898b5f-bddc-46a7-a158-f4ae2371d96a) (may require access to the Expo account).
+The APK was built with EAS Build, using the `preview` profile.
 
-## Try it out
+### ✈️ Works on its own
+
+This is a standalone release build. The code, fonts and demo photos are inside the APK, so it does not need Expo Go, a computer or a development server.
+
+| | Without internet |
+| --- | --- |
+| Open the app and the demo chat | ✅ |
+| Send messages, reply and vote | ✅ |
+| Create polls and events, share contacts | ✅ |
+| Restore the chat after a restart | ✅ |
+| Load a photo shared by link | ❌ Needs internet the first time |
+
+## 👀 Try it out
 
 1. Send a message and wait a few seconds for a group member to reply.
 2. Tap the three dots next to a message, then **Reply**.
@@ -60,17 +71,21 @@ The APK was built with EAS Build. [Build page](https://expo.dev/accounts/sujeeth
 5. Turn on Airplane Mode and try again.
 6. Tap **ⓘ**, then **Reset demo data**, to start over.
 
-## Screenshots
+## 📸 Screenshots
 
-| Full chat | Poll before voting | Poll after voting |
+Taken from the running app in the iOS Simulator.
+
+| Full chat | After voting | Reply, event and contact |
 | --- | --- | --- |
-| <img src="screenshots/01-full-chat.png" width="220" alt="Full chat screen"> | <img src="screenshots/02-poll-before.png" width="220" alt="Poll before voting"> | <img src="screenshots/03-poll-after.png" width="220" alt="Poll after voting, showing results"> |
+| <img src="screenshots/01-full-chat.png" width="220" alt="Full chat with a quoted reply, the poll before voting, the route card and the typing indicator"> | <img src="screenshots/02-poll-after-voting.png" width="220" alt="Poll after voting, with the reply menu open"> | <img src="screenshots/03-reply-event-contact.png" width="220" alt="Event card, contact card and a quoted reply"> |
+| Poll before voting, route card and typing indicator | Results after voting, with the message menu open | Quoted reply, event and shared contact |
 
-| Quoted reply | New message |
+| Photo and closed poll | Create a poll |
 | --- | --- |
-| <img src="screenshots/04-quoted-reply.png" width="220" alt="Reply quoting another message"> | <img src="screenshots/05-new-message.png" width="220" alt="New message with the route card or typing indicator"> |
+| <img src="screenshots/04-photo-and-closed-poll.png" width="220" alt="Shared photo, a sent message and a closed poll"> | <img src="screenshots/05-create-poll.png" width="220" alt="New poll form"> |
+| Shared photo, new message and a poll that has ended | Question, options and closing time |
 
-## Requirements
+## 🧰 Requirements
 
 These are only needed to run or build the source code.
 
@@ -82,7 +97,7 @@ These are only needed to run or build the source code.
 
 A local build also needs JDK 17 and the Android SDK (platform 37). A cloud build needs a free [Expo account](https://expo.dev/signup) instead.
 
-## Run the app
+## 🚀 Run the app
 
 The project uses a development build: a debug version of this app that loads its code from your computer.
 
@@ -124,7 +139,7 @@ npm run typecheck   # TypeScript
 npm run lint        # ESLint
 ```
 
-## Build the APK
+## 📦 Build the APK
 
 This is the standalone release app, which runs without a computer. Use either option. Both produce an installable `.apk`, not an `.aab`.
 
@@ -159,7 +174,7 @@ export ANDROID_HOME="$HOME/Library/Android/sdk"
 
 The `android/` folder is generated, so it is not committed. This build is signed with the default debug key, which is fine for installing directly but not for the Play Store.
 
-## Project structure
+## 🗂️ Project structure
 
 ```
 src/
@@ -178,7 +193,7 @@ src/
 └── utils/            Date helpers
 ```
 
-## How it works
+## 🧠 How it works
 
 - **One list of messages.** Each message has the shared fields, a `type`, and the fields for that type. Polls and events are stored inside their message.
 - **State uses React Context only.** `useMessages` holds the data. `usePolls` and `useEvents` hold the actions for polls and events. `useChatStorage` handles saving and resetting.
@@ -186,7 +201,7 @@ src/
 - **Saving is automatic.** Every change to the messages is written to AsyncStorage. Saving starts only after the saved chat has loaded.
 - **The storage key has a version.** If the message format changes, older saved data is ignored and the demo chat loads.
 
-## Main libraries
+## 📚 Main libraries
 
 | Purpose | Library |
 | --- | --- |
@@ -197,14 +212,14 @@ src/
 | Illustrations | react-native-svg |
 | Keyboard handling | react-native-keyboard-controller |
 
-## Known limitations
+## ⚠️ Known limitations
 
 - Messages exist only on this device. Other members and their replies are simulated.
 - Photos shared by link need a connection the first time they load. The photos in the demo chat are bundled and work offline.
 - The call button shows a joke dialog, because calls are outside the scope of this demo.
 - The whole conversation is saved on every change. That suits a demo; a very long history would need a database such as SQLite.
 
-## Credits
+## 🙌 Credits
 
 - Demo photos: [picsum.photos](https://picsum.photos) (Unsplash License)
 - Font: Montserrat (SIL Open Font License)
