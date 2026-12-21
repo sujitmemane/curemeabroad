@@ -23,7 +23,56 @@ An offline group chat app for Android, built with React Native, Expo and TypeScr
 - A button that jumps back to the latest message
 - A few intentional jokes: the header back arrow, the call button, and tapping the group avatar five times
 
+## Install the APK
+
+You need a phone with Android 7 or newer. The app works without a computer or an internet connection once it is installed.
+
+**On the phone**
+
+1. Copy `app-release.apk` from the submission folder to the phone.
+2. Open it from the Files app.
+3. If Android blocks it, tap **Settings**, turn on **Allow from this source**, then go back.
+4. Tap **Install**, then **Open**.
+
+If Play Protect shows a warning, choose to install anyway. It appears because the app does not come from the Play Store.
+
+**From a computer**
+
+Turn on USB debugging on the phone, connect it, then run:
+
+```bash
+adb install -r app-release.apk
+```
+
+**If it does not install**
+
+- "App not installed" or a signature conflict: uninstall any earlier copy of CureMeAbroad, then try again.
+- "There was a problem parsing the package": copy the file again, and check that the phone runs Android 7 or newer.
+
+The APK was built with EAS Build. [Build page](https://expo.dev/accounts/sujeethmemane/projects/curemeabroad/builds/cc898b5f-bddc-46a7-a158-f4ae2371d96a) (may require access to the Expo account).
+
+## Try it out
+
+1. Send a message and wait a few seconds for a group member to reply.
+2. Tap the three dots next to a message, then **Reply**.
+3. Vote in the "Start time Saturday?" poll, then change your vote.
+4. Close the app fully and reopen it. Everything is still there.
+5. Turn on Airplane Mode and try again.
+6. Tap **ⓘ**, then **Reset demo data**, to start over.
+
+## Screenshots
+
+| Full chat | Poll before voting | Poll after voting |
+| --- | --- | --- |
+| <img src="screenshots/01-full-chat.png" width="220" alt="Full chat screen"> | <img src="screenshots/02-poll-before.png" width="220" alt="Poll before voting"> | <img src="screenshots/03-poll-after.png" width="220" alt="Poll after voting, showing results"> |
+
+| Quoted reply | New message |
+| --- | --- |
+| <img src="screenshots/04-quoted-reply.png" width="220" alt="Reply quoting another message"> | <img src="screenshots/05-new-message.png" width="220" alt="New message with the route card or typing indicator"> |
+
 ## Requirements
+
+These are only needed to run or build the source code.
 
 | Tool | Version |
 | --- | --- |
@@ -109,16 +158,6 @@ export ANDROID_HOME="$HOME/Library/Android/sdk"
 ```
 
 The `android/` folder is generated, so it is not committed. This build is signed with the default debug key, which is fine for installing directly but not for the Play Store.
-
-### Install on a phone
-
-Enable USB debugging, connect the phone, then run:
-
-```bash
-adb install -r path/to/app-release.apk
-```
-
-You can also copy the APK to the phone and open it there. If Android reports a signature conflict, uninstall the development build first; both use the same app ID.
 
 ## Project structure
 

@@ -13,6 +13,9 @@ cd "$(dirname "$0")/.."
 [ -z "$(git status --porcelain)" ] || fail "commit your changes first; only committed code is packaged"
 shots=$(find screenshots -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) | wc -l | tr -d ' ')
 [ "$shots" -ge 4 ] || fail "add at least 4 screenshots to screenshots/ (found $shots)"
+while read -r image; do
+  [ -f "$image" ] || fail "README.md shows $image, but the file is missing"
+done < <(grep -oE 'screenshots/[A-Za-z0-9_-]+\.(png|jpg)' README.md)
 ! grep -q '_fill in_' TEST_NOTES.md || fail "fill in the phone details in TEST_NOTES.md"
 
 name="ReactNative_Chat_Assignment_$2"
