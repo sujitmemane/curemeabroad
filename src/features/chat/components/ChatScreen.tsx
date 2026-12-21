@@ -4,7 +4,6 @@ import {
   ActivityIndicator,
   BackHandler,
   Keyboard,
-  Platform,
   StyleSheet,
   View,
   type FlatList,
@@ -15,16 +14,20 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { colors } from '@/theme';
 
 import { CURRENT_USER_ID, GROUP, MEMBERS, TYPING_MEMBER_ID, getMember } from '../data/seed';
-import { showGroupInfo, showUnavailable } from '../dialogs';
+import { showCallUnavailable, showGroupInfo } from '../dialogs';
 import { useOnOwnMessageAdded } from '../hooks/useOnOwnMessageAdded';
+import { useSecretTaps } from '../hooks/useSecretTaps';
 import { useTypingSimulation } from '../hooks/useTypingSimulation';
+import { pickFunReply } from '../logic/funReplies';
 import { getMessagePreview, type ChatListItem } from '../logic/messages';
 import { useChat } from '../state/ChatProvider';
 import type { Message, MessageId } from '../types';
 import { AttachmentMenu, type AttachmentType } from './AttachmentMenu';
+import { BootRain } from './BootRain';
 import { ChatHeader } from './ChatHeader';
 import { Composer } from './Composer';
 import { MessageList } from './MessageList';
+import { NoEscapeDialog } from './NoEscapeDialog';
 import { TypingIndicator } from './TypingIndicator';
 
 const CREATE_ROUTES = {
@@ -35,9 +38,11 @@ const CREATE_ROUTES = {
 } as const satisfies Record<AttachmentType, string>;
 
 export function ChatScreen() {
-  const { isHydrated, messages, polls, sendMessage, resetDemo } = useChat();
+  const { isHydrated, messages, polls, sendMessage, receiveMessage, resetDemo } = useChat();
   const [replyToId, setReplyToId] = useState<MessageId | null>(null);
   const [isAttachmentMenuOpen, setIsAttachmentMenuOpen] = useState(false);
+  const [isRainingBoots, setIsRainingBoots] = useState(false);
+  const [isTryingToLeave, setIsTryingToLeave] = useState(false);
   const inputRef = useRef<TextInputInstance>(null);
   const listRef = useRef<FlatList<ChatListItem>>(null);
   const typing = useTypingSimulation(TYPING_MEMBER_ID, { startOnMount: true });
@@ -59,10 +64,13 @@ export function ChatScreen() {
 
   const scrollToLatest = () => listRef.current?.scrollToOffset({ offset: 0, animated: true });
 
-  // Any message you send (text, poll, event, contact): show it and have someone "respond".
-  useOnOwnMessageAdded(messages, CURRENT_USER_ID, () => {
+  const handleAvatarTap = useSecretTaps(5, () => setIsRainingBoots(true));
+
+  // Any message you send (text, photo, poll, event, contact): show it, then someone types and replies.
+  useOnOwnMessageAdded(messages, CURRENT_USER_ID, (message) => {
     scrollToLatest();
-    typing.simulate();
+    const turn = messages.filter((item) => item.senderId === CURRENT_USER_ID).length;
+    typing.simulate(() => receiveMessage(TYPING_MEMBER_ID, pickFunReply(message, turn)));
   });
 
   const startReply = (message: Message) => {
@@ -88,14 +96,14 @@ export function ChatScreen() {
 
   const handleReset = () => {
     setReplyToId(null);
+    typing.cancel(); // A pending reply must not land in the fresh conversation.
     resetDemo();
     scrollToLatest();
   };
 
   const handleBack = () => {
-    // Single-screen demo: "back" leaves the app on Android, as the system back button would.
-    if (Platform.OS === 'android') BackHandler.exitApp();
-    else showUnavailable('navigation');
+    Keyboard.dismiss();
+    setIsTryingToLeave(true);
   };
 
   return (
@@ -105,8 +113,9 @@ export function ChatScreen() {
         emoji={GROUP.emoji}
         memberCount={MEMBERS.length}
         onBack={handleBack}
-        onCall={() => showUnavailable('call')}
+        onCall={showCallUnavailable}
         onInfo={() => showGroupInfo(handleReset)}
+        onAvatarPress={handleAvatarTap}
       />
       {isHydrated ? (
         <KeyboardAvoidingView behavior="padding" style={styles.body}>
@@ -137,6 +146,8 @@ export function ChatScreen() {
           <ActivityIndicator color={colors.accent} />
         </View>
       )}
+      {isRainingBoots && <BootRain onDone={() => setIsRainingBoots(false)} />}
+      {isTryingToLeave && <NoEscapeDialog onClose={() => setIsTryingToLeave(false)} />}
       {isAttachmentMenuOpen && (
         <AttachmentMenu
           onSelect={handleAttachmentSelect}

@@ -1,5 +1,5 @@
 import { ChevronLeft, Info, Phone } from 'lucide-react-native';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton, Text } from '@/components/ui';
@@ -12,18 +12,27 @@ interface ChatHeaderProps {
   onBack: () => void;
   onCall: () => void;
   onInfo: () => void;
+  onAvatarPress: () => void;
 }
 
-export function ChatHeader({ title, emoji, memberCount, onBack, onCall, onInfo }: ChatHeaderProps) {
+export function ChatHeader({
+  title,
+  emoji,
+  memberCount,
+  onBack,
+  onCall,
+  onInfo,
+  onAvatarPress,
+}: ChatHeaderProps) {
   const insets = useSafeAreaInsets();
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
       <IconButton icon={ChevronLeft} label="Back" onPress={onBack} size={26} />
 
-      <View style={styles.groupAvatar} accessible={false}>
+      <Pressable style={styles.groupAvatar} accessible={false} onPress={onAvatarPress}>
         <Text style={styles.groupEmoji}>{emoji}</Text>
-      </View>
+      </Pressable>
 
       <View style={styles.titleBlock} accessible accessibilityRole="header">
         <Text style={typography.title} numberOfLines={1}>

@@ -13,7 +13,8 @@ type Timer = ReturnType<typeof setTimeout>;
 
 /**
  * Fakes another member typing, entirely on-device.
- * `simulate()` shows the indicator for `durationMs`; calling it again restarts the timer.
+ * `simulate(onDone)` shows the indicator for `durationMs`, then calls `onDone` (e.g. to post a reply).
+ * Calling it again restarts the timer and replaces the pending `onDone`; `cancel()` drops it.
  */
 export function useTypingSimulation(
   memberId: MemberId,
@@ -24,14 +25,23 @@ export function useTypingSimulation(
   );
   const timer = useRef<Timer | null>(null);
 
-  const schedule = (callback: () => void) => {
+  const clearTimer = () => {
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(callback, durationMs);
+    timer.current = null;
   };
 
-  const simulate = () => {
+  const simulate = (onDone?: () => void) => {
+    clearTimer();
     setTypingMemberId(memberId);
-    schedule(() => setTypingMemberId(null));
+    timer.current = setTimeout(() => {
+      setTypingMemberId(null);
+      onDone?.();
+    }, durationMs);
+  };
+
+  const cancel = () => {
+    clearTimer();
+    setTypingMemberId(null);
   };
 
   useEffect(() => {
@@ -44,5 +54,5 @@ export function useTypingSimulation(
     };
   }, [durationMs, startOnMount]);
 
-  return { typingMemberId, simulate };
+  return { typingMemberId, simulate, cancel };
 }
