@@ -1,4 +1,4 @@
-import type { ChatEvent, MemberId, RsvpResponse } from '../types';
+import type { EventFields, MemberId, RsvpResponse } from '../types';
 
 export interface EventSummary {
   goingIds: MemberId[];
@@ -7,9 +7,16 @@ export interface EventSummary {
   hasStarted: boolean;
 }
 
-/** Derives RSVP counts and the current user's answer for the event card. */
+export function setRsvp<T extends EventFields>(
+  event: T,
+  memberId: MemberId,
+  response: RsvpResponse,
+): T {
+  return { ...event, rsvps: { ...event.rsvps, [memberId]: response } };
+}
+
 export function getEventSummary(
-  event: ChatEvent,
+  event: EventFields,
   currentUserId: MemberId,
   now: number = Date.now(),
 ): EventSummary {

@@ -10,7 +10,6 @@ const DOT_SIZE = 10;
 /** From this many dots on, they overlap so the row keeps room for the option's label. */
 const STACK_FROM = 4;
 
-/** A coloured dot per voter (avatar colours), so you can see who picked what. */
 export function VoterDots({ voterIds }: { voterIds: MemberId[] }) {
   const visible = voterIds.slice(0, MAX_DOTS);
   if (visible.length === 0) return null;

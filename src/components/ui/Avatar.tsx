@@ -10,7 +10,6 @@ interface AvatarProps {
   size?: number;
 }
 
-/** Circular avatar showing the first letter of a name. */
 export function Avatar({ name, color, size = sizes.avatar }: AvatarProps) {
   return (
     <View

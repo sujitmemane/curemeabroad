@@ -6,11 +6,9 @@ import { colors, radius, spacing, typography } from '@/theme';
 interface QuotedMessageProps {
   senderName: string;
   preview: string;
-  /** Inside an outgoing (accent-coloured) bubble. */
   onAccent?: boolean;
 }
 
-/** The quoted original shown at the top of a reply. */
 export function QuotedMessage({ senderName, preview, onAccent = false }: QuotedMessageProps) {
   return (
     <View
@@ -27,7 +25,6 @@ export function QuotedMessage({ senderName, preview, onAccent = false }: QuotedM
   );
 }
 
-/** Shown when the quoted message no longer exists. */
 export function MissingQuote({ onAccent = false }: { onAccent?: boolean }) {
   return (
     <View style={[styles.container, onAccent && styles.containerOnAccent]}>

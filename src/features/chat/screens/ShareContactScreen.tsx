@@ -1,13 +1,14 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import { FormScreen, TextField } from '@/components/form';
 
 import { validateContactDraft } from '../logic/drafts';
-import { useChat } from '../state/ChatProvider';
+import { useMessages } from '../state/MessagesContext';
 
 export function ShareContactScreen() {
-  const { sendContact } = useChat();
+  const { replyToId } = useLocalSearchParams<{ replyToId?: string }>();
+  const { sendContact } = useMessages();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
 
@@ -15,7 +16,7 @@ export function ShareContactScreen() {
   const validation = validateContactDraft(draft);
 
   const handleSubmit = () => {
-    if (sendContact(draft)) router.back();
+    if (sendContact(draft, replyToId)) router.back();
   };
 
   return (

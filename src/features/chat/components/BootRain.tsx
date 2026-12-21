@@ -25,7 +25,6 @@ function Boot({ size }: { size: number }) {
   );
 }
 
-/** A short shower of hiking boots over the whole screen. Never blocks touches. */
 export function BootRain({ onDone }: { onDone: () => void }) {
   const { width, height } = useWindowDimensions();
 

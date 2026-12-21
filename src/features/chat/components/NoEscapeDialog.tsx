@@ -6,7 +6,6 @@ import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
 import { Text } from '@/components/ui';
 import { colors, radius, spacing, typography } from '@/theme';
 
-/** Each attempt to leave moves one step down this list. */
 const STEPS = [
   { title: 'No no no.', body: "You can't back out of the chat.", leave: 'Let me out' },
   { title: 'No no no no no.', body: 'You planned this hike. We have screenshots.', leave: 'I have plans' },
@@ -25,13 +24,11 @@ const FINAL_STEP = {
 
 const canExitApp = Platform.OS === 'android';
 
-/** Joke dialog behind the header's back arrow. The Android system back gesture is unaffected. */
 export function NoEscapeDialog({ onClose }: { onClose: () => void }) {
   const [attempt, setAttempt] = useState(0);
   const step = attempt < STEPS.length ? STEPS[attempt] : undefined;
   const { title, body } = step ?? FINAL_STEP;
 
-  // While open, the Android back button closes the dialog.
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       onClose();

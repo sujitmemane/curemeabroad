@@ -10,7 +10,6 @@ import { VoterDots } from './VoterDots';
 
 interface PollOptionRowProps {
   option: PollOptionResult;
-  /** Highlight the bar: the user's own choice, or the winner once the poll is closed. */
   isHighlighted: boolean;
   disabled: boolean;
   onPress: () => void;

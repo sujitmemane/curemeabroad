@@ -5,7 +5,6 @@ import { colors, sizes } from '@/theme';
 
 interface IconButtonProps {
   icon: LucideIcon;
-  /** Read by screen readers; every icon-only button needs one. */
   label: string;
   onPress: () => void;
   color?: string;

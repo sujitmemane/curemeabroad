@@ -11,7 +11,6 @@ interface ScrollToLatestButtonProps {
   onPress: () => void;
 }
 
-/** Floating "jump to latest" button, shown while the user is reading older messages. */
 export function ScrollToLatestButton({ visible, onPress }: ScrollToLatestButtonProps) {
   return (
     <Animated.View
@@ -54,7 +53,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
-    // Soft shadow so it floats above the messages on both platforms.
     shadowColor: '#000000',
     shadowOpacity: 0.12,
     shadowRadius: 6,

@@ -10,7 +10,6 @@ interface ReplyPreviewProps {
   onCancel: () => void;
 }
 
-/** Bar above the composer showing which message is being replied to. */
 export function ReplyPreview({ senderName, preview, onCancel }: ReplyPreviewProps) {
   return (
     <View style={styles.container}>

@@ -12,15 +12,10 @@ interface FormScreenProps {
   canSubmit: boolean;
   onSubmit: () => void;
   onCancel: () => void;
-  /** Shown under the form while it cannot be submitted, e.g. "Add a question." */
   hint?: string;
   children: ReactNode;
 }
 
-/**
- * Layout for modal forms: Cancel · Title · Submit header and a keyboard-aware body.
- * The submit action lives in the header so the keyboard can never cover it.
- */
 export function FormScreen({
   title,
   submitLabel = 'Send',

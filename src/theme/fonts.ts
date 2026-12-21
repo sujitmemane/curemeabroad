@@ -4,7 +4,6 @@ import { Montserrat_600SemiBold } from '@expo-google-fonts/montserrat/600SemiBol
 import { Montserrat_700Bold } from '@expo-google-fonts/montserrat/700Bold';
 import type { TextStyle } from 'react-native';
 
-/** Font files bundled with the app; pass to `useFonts`. Only the weights we use are included. */
 export const fontAssets = {
   Montserrat_400Regular,
   Montserrat_500Medium,

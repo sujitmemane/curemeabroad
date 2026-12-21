@@ -1,25 +1,31 @@
 import { router } from 'expo-router';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { Text } from '@/components/ui';
 import { colors, spacing, typography } from '@/theme';
 
-import type { ImageMessage } from '../../types';
+import type { MessageOf } from '../../types';
 import { MessageBubble } from '../MessageBubble';
 import { ChatImage } from './ChatImage';
 
 interface ImageMessageContentProps {
-  message: ImageMessage;
+  message: MessageOf<'image'>;
   isOwn: boolean;
   senderName?: string;
+  quote?: ReactNode;
 }
 
-/** Photo bubble: tap to open full screen, long-press (on the row) to reply. */
-export function ImageMessageContent({ message, isOwn, senderName }: ImageMessageContentProps) {
-  const { source, caption } = message.image;
+export function ImageMessageContent({
+  message,
+  isOwn,
+  senderName,
+  quote,
+}: ImageMessageContentProps) {
+  const { source, caption } = message;
 
   return (
-    <MessageBubble variant={isOwn ? 'outgoing' : 'incoming'} senderName={senderName}>
+    <MessageBubble variant={isOwn ? 'outgoing' : 'incoming'} senderName={senderName} quote={quote}>
       <Pressable
         onPress={() => router.push({ pathname: '/image/[id]', params: { id: message.id } })}
         accessibilityRole="imagebutton"

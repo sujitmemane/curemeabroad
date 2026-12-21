@@ -1,8 +1,7 @@
-import type { MemberId, Poll, PollOption, PollOptionId } from '../types';
+import type { MemberId, PollFields, PollOption, PollOptionId } from '../types';
 
 export interface PollOptionResult extends PollOption {
   votes: number;
-  /** 0..1 share of all votes cast, for the result bar. */
   share: number;
   voterIds: MemberId[];
   isLeading: boolean;
@@ -16,13 +15,28 @@ export interface PollResults {
   isClosed: boolean;
 }
 
-export function isPollClosed(poll: Poll, now: number = Date.now()): boolean {
+export function isPollClosed(poll: PollFields, now: number = Date.now()): boolean {
   return poll.status === 'closed' || now >= poll.closesAt;
 }
 
-/** Derives everything the poll card needs to render. */
+/** Returns the same poll when the vote isn't allowed. */
+export function castVote<T extends PollFields>(
+  poll: T,
+  memberId: MemberId,
+  optionId: PollOptionId,
+  now: number = Date.now(),
+): T {
+  const isValidOption = poll.options.some((option) => option.id === optionId);
+  if (!isValidOption || isPollClosed(poll, now) || poll.votes[memberId] === optionId) return poll;
+  return { ...poll, votes: { ...poll.votes, [memberId]: optionId } };
+}
+
+export function endPoll<T extends PollFields>(poll: T): T {
+  return poll.status === 'closed' ? poll : { ...poll, status: 'closed' };
+}
+
 export function getPollResults(
-  poll: Poll,
+  poll: PollFields,
   currentUserId: MemberId,
   now: number = Date.now(),
 ): PollResults {

@@ -3,11 +3,10 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui';
 import { colors, radius, spacing } from '@/theme';
 
-import type { Route } from '../../types';
+import type { RouteFields } from '../../types';
 import { RouteIllustration } from './RouteIllustration';
 
-/** Trail preview: name, distance and a bundled illustration. */
-export function RouteCard({ route }: { route: Route }) {
+export function RouteCard({ route }: { route: RouteFields }) {
   return (
     <View
       style={styles.container}

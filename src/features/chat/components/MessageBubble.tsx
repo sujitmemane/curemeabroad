@@ -8,19 +8,16 @@ export type BubbleVariant = 'incoming' | 'outgoing' | 'card';
 
 interface MessageBubbleProps {
   variant: BubbleVariant;
-  /** Shown above the content for incoming messages. */
   senderName?: string;
+  quote?: ReactNode;
   children: ReactNode;
 }
 
-/**
- * Visual shell shared by every message type.
- * `card` is the white bordered style used for rich content such as polls.
- */
-export function MessageBubble({ variant, senderName, children }: MessageBubbleProps) {
+export function MessageBubble({ variant, senderName, quote, children }: MessageBubbleProps) {
   return (
     <View style={[styles.base, styles[variant]]}>
       {senderName ? <Text style={[typography.sender, styles.sender]}>{senderName}</Text> : null}
+      {quote}
       {children}
     </View>
   );

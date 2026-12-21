@@ -1,12 +1,11 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import { DateTimeField, FormScreen, TextField } from '@/components/form';
 
 import { validateEventDraft } from '../logic/drafts';
-import { useChat } from '../state/ChatProvider';
+import { useEvents } from '../state/EventsContext';
 
-/** Tomorrow at 9:00, a sensible default for a group plan. */
 function defaultStart(): number {
   const date = new Date();
   date.setDate(date.getDate() + 1);
@@ -15,7 +14,8 @@ function defaultStart(): number {
 }
 
 export function CreateEventScreen() {
-  const { sendEvent } = useChat();
+  const { replyToId } = useLocalSearchParams<{ replyToId?: string }>();
+  const { sendEvent } = useEvents();
   const [title, setTitle] = useState('');
   const [startsAt, setStartsAt] = useState(defaultStart);
   const [location, setLocation] = useState('');
@@ -24,7 +24,7 @@ export function CreateEventScreen() {
   const validation = validateEventDraft(draft);
 
   const handleSubmit = () => {
-    if (sendEvent(draft)) router.back();
+    if (sendEvent(draft, replyToId)) router.back();
   };
 
   return (

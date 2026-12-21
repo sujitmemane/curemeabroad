@@ -1,14 +1,12 @@
 import { formatDayLabel, isSameDay } from '@/utils/date';
 
-import type { Message, Poll, PollId } from '../types';
+import type { Message } from '../types';
 
 export interface MessageRowModel {
   type: 'message';
   key: string;
   message: Message;
-  /** First message in a run from the same sender (on the same day): show their name. */
   showSender: boolean;
-  /** Last message in a run from the same sender (on the same day): show their avatar. */
   showAvatar: boolean;
 }
 
@@ -20,15 +18,10 @@ export interface DaySeparatorModel {
 
 export type ChatListItem = MessageRowModel | DaySeparatorModel;
 
-/** Two messages belong to one visual group: same sender, same day. */
 function isSameGroup(a: Message | undefined, b: Message | undefined): boolean {
   return !!a && !!b && a.senderId === b.senderId && isSameDay(a.createdAt, b.createdAt);
 }
 
-/**
- * Turns messages (oldest first) into list items: a day separator before each
- * new day, and consecutive messages from one sender grouped, as chat apps do.
- */
 export function buildChatListItems(
   messages: readonly Message[],
   now: number = Date.now(),
@@ -59,20 +52,19 @@ export function buildChatListItems(
   return items;
 }
 
-/** One-line description of any message, used for quoted replies. */
-export function getMessagePreview(message: Message, polls: Record<PollId, Poll>): string {
-  switch (message.kind) {
+export function getMessagePreview(message: Message): string {
+  switch (message.type) {
     case 'text':
       return message.text;
     case 'poll':
-      return `Poll: ${polls[message.pollId]?.question ?? 'Poll'}`;
+      return `Poll: ${message.question}`;
     case 'route':
-      return `Route: ${message.route.name} · ${message.route.distanceMiles} mi`;
+      return `Route: ${message.name} · ${message.distanceMiles} mi`;
     case 'event':
-      return `Event: ${message.event.title}`;
+      return `Event: ${message.title}`;
     case 'contact':
-      return `Contact: ${message.contact.name}`;
+      return `Contact: ${message.name}`;
     case 'image':
-      return message.image.caption ? `Photo: ${message.image.caption}` : 'Photo';
+      return message.caption ? `Photo: ${message.caption}` : 'Photo';
   }
 }

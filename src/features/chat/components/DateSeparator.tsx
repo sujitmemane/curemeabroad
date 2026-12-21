@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui';
 import { colors, radius, spacing } from '@/theme';
 
-/** Centred "Today" / "Yesterday" / "Mon, Dec 14" pill between days. */
 export function DateSeparator({ label }: { label: string }) {
   return (
     <View style={styles.container} accessibilityRole="header">

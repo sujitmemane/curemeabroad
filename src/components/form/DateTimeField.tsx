@@ -13,10 +13,6 @@ interface DateTimeFieldProps {
   minimumDate?: Date;
 }
 
-/**
- * Date + time input using the platform's native picker:
- * an inline compact picker on iOS, separate date and time dialogs on Android.
- */
 export function DateTimeField({ label, value, onChange, minimumDate }: DateTimeFieldProps) {
   return (
     <View style={styles.container}>

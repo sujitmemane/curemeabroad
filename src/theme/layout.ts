@@ -1,4 +1,3 @@
-/** 4-point spacing scale. */
 export const spacing = {
   xxs: 2,
   xs: 4,
@@ -23,6 +22,5 @@ export const sizes = {
   icon: 22,
   iconSm: 16,
   composerHeight: 44,
-  /** Max share of screen width a message bubble may take. */
   bubbleMaxWidthRatio: 0.78,
 } as const;

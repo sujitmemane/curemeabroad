@@ -6,11 +6,11 @@ import { colors, spacing, typography } from '@/theme';
 import { formatWeekdayTime } from '@/utils/date';
 
 import type { PollResults } from '../../logic/poll';
-import type { Poll, PollOptionId } from '../../types';
+import type { PollFields, PollOptionId } from '../../types';
 import { PollOptionRow } from './PollOptionRow';
 
 interface PollCardProps {
-  poll: Poll;
+  poll: PollFields;
   results: PollResults;
   creatorName: string;
   memberCount: number;
@@ -18,7 +18,6 @@ interface PollCardProps {
   onEnd: () => void;
 }
 
-/** A poll embedded in the conversation. Results are always visible, not hidden behind a tap. */
 export function PollCard({ poll, results, creatorName, memberCount, onVote, onEnd }: PollCardProps) {
   const { options, totalVotes, myVote, isClosed } = results;
   const myOption = options.find((option) => option.id === myVote);

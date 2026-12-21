@@ -2,7 +2,6 @@ import { useRef } from 'react';
 
 const MAX_GAP_MS = 600;
 
-/** Returns a tap handler that fires `onUnlock` after `count` quick taps in a row. */
 export function useSecretTaps(count: number, onUnlock: () => void) {
   const taps = useRef({ total: 0, lastAt: 0 });
 

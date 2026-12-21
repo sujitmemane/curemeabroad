@@ -13,7 +13,6 @@ const pulse: CSSAnimationKeyframes = {
   '100%': { opacity: 0.25, transform: [{ translateY: 0 }] },
 };
 
-/** "• • • Jonah is typing…" line shown under the last message. */
 export function TypingIndicator({ name }: { name: string }) {
   return (
     <View style={styles.container} accessibilityLiveRegion="polite" accessible>

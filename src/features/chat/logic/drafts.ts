@@ -1,7 +1,3 @@
-/**
- * Validation for user-created polls, events and contacts.
- * Pure functions: the forms use them to enable "Send", the store uses them before saving.
- */
 
 export type ValidationResult<T> = { ok: true; value: T } | { ok: false; error: string };
 
@@ -69,7 +65,6 @@ export interface ImageDraft {
   caption: string;
 }
 
-/** http(s) URL with a host and no spaces. */
 const IMAGE_URL = /^https?:\/\/[^\s/?#]+\.[^\s/?#]+(?:[/?#]\S*)?$/i;
 
 export function validateImageDraft(draft: ImageDraft): ValidationResult<ImageDraft> {

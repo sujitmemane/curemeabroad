@@ -1,12 +1,11 @@
 import { nextWeekdayAt } from '@/utils/date';
 
-import type { ChatData, ChatEvent, MemberId, Message, Poll, SharedContact } from '../types';
+import type { ContactFields, EventFields, MemberId, Message, PollFields } from '../types';
 import { type BundledImageKey, bundledImage } from './bundledImages';
 
 const FRIDAY = 5;
 const SATURDAY = 6;
 
-/** Local-time timestamp for `hh:mm` on the day `daysAgo` days before `now`. */
 function dayAt(now: number, daysAgo: number, time: string): number {
   const [hours, minutes] = time.split(':').map(Number);
   const date = new Date(now);
@@ -15,14 +14,12 @@ function dayAt(now: number, daysAgo: number, time: string): number {
   return date.getTime();
 }
 
-/** Collects messages for one day at a time, so the script below reads like the chat itself. */
 function createScript(now: number) {
-  const data: ChatData = { messages: [], polls: {} };
-  const add = (message: Message) => data.messages.push(message);
+  const messages: Message[] = [];
+  const add = (message: Message) => messages.push(message);
 
   const day = (daysAgo: number) => {
-    /** Fields every message shares. Only messages that get quoted need a readable `key`. */
-    const base = (time: string, senderId: MemberId, key = String(data.messages.length)) => ({
+    const base = (time: string, senderId: MemberId, key = String(messages.length)) => ({
       id: `history-${key}`,
       senderId,
       createdAt: dayAt(now, daysAgo, time),
@@ -37,33 +34,32 @@ function createScript(now: number) {
       ) =>
         add({
           ...base(time, senderId, key),
-          kind: 'text',
+          type: 'text',
           text,
           replyToId: replyTo && `history-${replyTo}`,
         }),
       photo: (time: string, senderId: MemberId, image: BundledImageKey, caption: string) =>
-        add({ ...base(time, senderId), kind: 'image', image: { source: bundledImage(image), caption } }),
-      contact: (time: string, senderId: MemberId, contact: SharedContact) =>
-        add({ ...base(time, senderId), kind: 'contact', contact }),
-      event: (time: string, senderId: MemberId, event: ChatEvent) =>
-        add({ ...base(time, senderId), kind: 'event', event }),
-      /** A poll that has already ended. */
-      endedPoll: (time: string, senderId: MemberId, poll: Omit<Poll, 'closesAt' | 'status'>) => {
-        data.polls[poll.id] = { ...poll, closesAt: dayAt(now, daysAgo, '22:00'), status: 'closed' };
-        add({ ...base(time, senderId), kind: 'poll', pollId: poll.id });
-      },
+        add({ ...base(time, senderId), type: 'image', source: bundledImage(image), caption }),
+      contact: (time: string, senderId: MemberId, contact: ContactFields) =>
+        add({ ...base(time, senderId), type: 'contact', ...contact }),
+      event: (time: string, senderId: MemberId, event: EventFields) =>
+        add({ ...base(time, senderId), type: 'event', ...event }),
+      endedPoll: (time: string, senderId: MemberId, poll: Omit<PollFields, 'closesAt' | 'status'>) =>
+        add({
+          ...base(time, senderId),
+          type: 'poll',
+          ...poll,
+          closesAt: dayAt(now, daysAgo, '22:00'),
+          status: 'closed',
+        }),
     };
   };
 
-  return { data, day };
+  return { messages, day };
 }
 
-/**
- * The week of planning that leads up to today's conversation.
- * The current user ('me') runs the show: they ask, poll, schedule and share contacts.
- */
-export function createHistory(now: number): ChatData {
-  const { data, day } = createScript(now);
+export function createHistory(now: number): Message[] {
+  const { messages, day } = createScript(now);
 
   const idea = day(6);
   idea.say('19:02', 'me', "Okay, I'm planning a hike this Saturday. Who's in? 🥾");
@@ -79,7 +75,6 @@ export function createHistory(now: number): ChatData {
   const trail = day(5);
   trail.say('08:15', 'me', 'Found three good ones. Vote by tonight please 🙏');
   trail.endedPoll('08:16', 'me', {
-    id: 'poll-trail',
     question: 'Which trail?',
     options: [
       { id: 'trail-ridge', label: 'Ridge Loop' },
@@ -138,7 +133,6 @@ export function createHistory(now: number): ChatData {
   const food = day(2);
   food.say('12:10', 'me', 'Next up: food');
   food.endedPoll('12:11', 'me', {
-    id: 'poll-lunch',
     question: 'Lunch at the top?',
     options: [
       { id: 'lunch-sandwiches', label: 'Sandwiches' },
@@ -183,5 +177,5 @@ export function createHistory(now: number): ChatData {
   finalDetails.say('18:47', 'tavi', 'Will do, boss', { replyTo: 'start-poll' });
   finalDetails.say('22:15', 'mireille', 'Best organised hike ever. Packing my bag already');
 
-  return data;
+  return messages;
 }

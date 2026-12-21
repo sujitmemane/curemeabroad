@@ -2,7 +2,6 @@ import type { AvatarColor } from '@/theme';
 
 export type MemberId = string;
 export type MessageId = string;
-export type PollId = string;
 export type PollOptionId = string;
 
 export interface Member {
@@ -11,101 +10,73 @@ export interface Member {
   avatarColor: AvatarColor;
 }
 
-interface BaseMessage {
-  id: MessageId;
-  senderId: MemberId;
-  /** Unix epoch, milliseconds. */
-  createdAt: number;
-  /** Set when this message quotes another one. */
-  replyToId?: MessageId;
-}
-
-export interface TextMessage extends BaseMessage {
-  kind: 'text';
+interface TextFields {
   text: string;
 }
 
-export interface PollMessage extends BaseMessage {
-  kind: 'poll';
-  pollId: PollId;
-}
-
-export interface Route {
-  name: string;
-  distanceMiles: number;
-}
-
-export interface RouteMessage extends BaseMessage {
-  kind: 'route';
-  route: Route;
-}
-
-export type RsvpResponse = 'going' | 'notGoing';
-
-export interface ChatEvent {
-  title: string;
-  /** Unix epoch, milliseconds. */
-  startsAt: number;
-  location?: string;
-  /** One response per member. */
-  rsvps: Record<MemberId, RsvpResponse>;
-}
-
-export interface EventMessage extends BaseMessage {
-  kind: 'event';
-  event: ChatEvent;
-}
-
-export interface SharedContact {
-  name: string;
-  phone: string;
-}
-
-export interface ContactMessage extends BaseMessage {
-  kind: 'contact';
-  contact: SharedContact;
-}
-
-/**
- * Where an image comes from. Bundled images ship inside the app (always offline-safe);
- * remote images are shared by URL and need a network the first time they load.
- */
+/** Bundled images always work offline; remote ones need a network the first time they load. */
 export type ImageSource = { type: 'bundled'; key: string } | { type: 'remote'; uri: string };
 
-export interface ImageMessage extends BaseMessage {
-  kind: 'image';
-  image: { source: ImageSource; caption?: string };
+interface ImageFields {
+  source: ImageSource;
+  caption?: string;
 }
 
-export type Message =
-  | TextMessage
-  | PollMessage
-  | RouteMessage
-  | EventMessage
-  | ContactMessage
-  | ImageMessage;
+export type PollStatus = 'open' | 'closed';
 
 export interface PollOption {
   id: PollOptionId;
   label: string;
 }
 
-export type PollStatus = 'open' | 'closed';
-
-export interface Poll {
-  id: PollId;
+export interface PollFields {
   question: string;
   options: PollOption[];
-  /** One vote per member: who voted for which option. */
   votes: Record<MemberId, PollOptionId>;
-  /** Scheduled close time (epoch ms). */
   closesAt: number;
   /** `closed` once ended manually; a poll past `closesAt` is also treated as closed. */
   status: PollStatus;
 }
 
-/** Everything that is persisted on the device. */
-export interface ChatData {
-  messages: Message[];
-  polls: Record<PollId, Poll>;
+export type RsvpResponse = 'going' | 'notGoing';
+
+export interface EventFields {
+  title: string;
+  startsAt: number;
+  location?: string;
+  rsvps: Record<MemberId, RsvpResponse>;
 }
+
+export interface ContactFields {
+  name: string;
+  phone: string;
+}
+
+export interface RouteFields {
+  name: string;
+  distanceMiles: number;
+}
+
+interface BaseMessage {
+  id: MessageId;
+  senderId: MemberId;
+  createdAt: number;
+  /** The message this one replies to. */
+  replyToId?: MessageId;
+}
+
+/** Every message has the base fields and a `type`, plus the fields of that type. */
+export type Message = BaseMessage &
+  (
+    | ({ type: 'text' } & TextFields)
+    | ({ type: 'image' } & ImageFields)
+    | ({ type: 'poll' } & PollFields)
+    | ({ type: 'event' } & EventFields)
+    | ({ type: 'contact' } & ContactFields)
+    | ({ type: 'route' } & RouteFields)
+  );
+
+export type MessageType = Message['type'];
+
+/** One specific type of message, e.g. `MessageOf<'poll'>`. */
+export type MessageOf<T extends MessageType> = Extract<Message, { type: T }>;

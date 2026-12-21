@@ -6,11 +6,11 @@ import { colors, radius, spacing, typography } from '@/theme';
 import { formatMonthAbbrev, formatShortDate, formatTime } from '@/utils/date';
 
 import type { EventSummary } from '../../logic/event';
-import type { ChatEvent, RsvpResponse } from '../../types';
+import type { EventFields, RsvpResponse } from '../../types';
 import { VoterDots } from '../poll/VoterDots';
 
 interface EventCardProps {
-  event: ChatEvent;
+  event: EventFields;
   summary: EventSummary;
   organiserName: string;
   onRsvp: (response: RsvpResponse) => void;
@@ -21,7 +21,6 @@ const RSVP_OPTIONS: { response: RsvpResponse; label: string }[] = [
   { response: 'notGoing', label: "Can't go" },
 ];
 
-/** An event with date, place and Going / Can't go responses. */
 export function EventCard({ event, summary, organiserName, onRsvp }: EventCardProps) {
   const { goingIds, notGoingIds, myResponse, hasStarted } = summary;
 

@@ -5,7 +5,7 @@ import { colors, typography } from '@/theme';
 
 import { getMember } from '../data/seed';
 import { getMessagePreview } from '../logic/messages';
-import type { Message, Poll, PollId } from '../types';
+import type { Message } from '../types';
 import { ContactCard } from './contact/ContactCard';
 import { EventMessage } from './event/EventMessage';
 import { ImageMessageContent } from './image/ImageMessageContent';
@@ -16,60 +16,75 @@ import { MissingQuote, QuotedMessage } from './QuotedMessage';
 
 interface MessageContentProps {
   message: Message;
-  /** Looks up the message being replied to. */
   findMessage: (id: string) => Message | undefined;
-  polls: Record<PollId, Poll>;
   isOwn: boolean;
   showSender: boolean;
 }
 
-/** Picks the right bubble and body for each message kind. */
-export function MessageContent({ message, findMessage, polls, isOwn, showSender }: MessageContentProps) {
+export function MessageContent({ message, findMessage, isOwn, showSender }: MessageContentProps) {
   const senderName = showSender && !isOwn ? getMember(message.senderId)?.name : undefined;
 
-  switch (message.kind) {
-    case 'text': {
-      const quoted = message.replyToId ? findMessage(message.replyToId) : undefined;
+  const isCard = message.type === 'poll' || message.type === 'event' || message.type === 'contact';
+  const variant = isCard ? 'card' : isOwn ? 'outgoing' : 'incoming';
+  const quote = message.replyToId ? (
+    <MessageQuote message={findMessage(message.replyToId)} onAccent={variant === 'outgoing'} />
+  ) : undefined;
+
+  switch (message.type) {
+    case 'text':
       return (
-        <MessageBubble variant={isOwn ? 'outgoing' : 'incoming'} senderName={senderName}>
-          {message.replyToId &&
-            (quoted ? (
-              <QuotedMessage
-                senderName={getMember(quoted.senderId)?.name ?? 'Unknown'}
-                preview={getMessagePreview(quoted, polls)}
-                onAccent={isOwn}
-              />
-            ) : (
-              <MissingQuote onAccent={isOwn} />
-            ))}
+        <MessageBubble variant={variant} senderName={senderName} quote={quote}>
           <Text style={[typography.body, isOwn && styles.ownText]}>{message.text}</Text>
         </MessageBubble>
       );
-    }
 
     case 'poll':
-      return <PollMessage message={message} />;
+      return <PollMessage message={message} quote={quote} />;
 
     case 'route':
       return (
-        <MessageBubble variant={isOwn ? 'outgoing' : 'incoming'} senderName={senderName}>
-          <RouteCard route={message.route} />
+        <MessageBubble variant={variant} senderName={senderName} quote={quote}>
+          <RouteCard route={message} />
         </MessageBubble>
       );
 
     case 'event':
-      return <EventMessage message={message} />;
+      return <EventMessage message={message} quote={quote} />;
 
     case 'contact':
       return (
-        <MessageBubble variant="card" senderName={senderName}>
-          <ContactCard contact={message.contact} />
+        <MessageBubble variant={variant} senderName={senderName} quote={quote}>
+          <ContactCard contact={message} />
         </MessageBubble>
       );
 
     case 'image':
-      return <ImageMessageContent message={message} isOwn={isOwn} senderName={senderName} />;
+      return (
+        <ImageMessageContent
+          message={message}
+          isOwn={isOwn}
+          senderName={senderName}
+          quote={quote}
+        />
+      );
   }
+}
+
+interface MessageQuoteProps {
+  /** Undefined when the original was deleted. */
+  message: Message | undefined;
+  onAccent: boolean;
+}
+
+function MessageQuote({ message, onAccent }: MessageQuoteProps) {
+  if (!message) return <MissingQuote onAccent={onAccent} />;
+  return (
+    <QuotedMessage
+      senderName={getMember(message.senderId)?.name ?? 'Unknown'}
+      preview={getMessagePreview(message)}
+      onAccent={onAccent}
+    />
+  );
 }
 
 const styles = StyleSheet.create({

@@ -10,16 +10,15 @@ import { spacing } from '@/theme';
 
 import { getMember } from '../data/seed';
 import { resolveImageSource } from '../data/bundledImages';
-import { useChat } from '../state/ChatProvider';
+import { useMessages } from '../state/MessagesContext';
 
-/** Full-screen photo on black, opened by tapping an image message. */
 export function ImageViewerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { messages } = useChat();
+  const { messages } = useMessages();
   const insets = useSafeAreaInsets();
 
   const message = messages.find((item) => item.id === id);
-  const image = message?.kind === 'image' ? message.image : undefined;
+  const image = message?.type === 'image' ? message : undefined;
   const resolved = image ? resolveImageSource(image.source) : null;
   const sender = message ? getMember(message.senderId)?.name : undefined;
 

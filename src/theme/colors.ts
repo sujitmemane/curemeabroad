@@ -1,7 +1,3 @@
-/**
- * Colour palette sampled from the reference design.
- * Components should only ever reference these tokens, never raw hex values.
- */
 export const colors = {
   background: '#FFFFFF',
   surface: '#F2F3F4',
@@ -18,8 +14,8 @@ export const colors = {
   accentMuted: '#E6F4F3',
 
   danger: '#D14343',
+  dangerMuted: '#FBEAEA',
 
-  /** Route illustration */
   mapLand: '#DCE8C8',
   mapHill: '#C5D9A8',
   mapRidge: '#A9C08A',
@@ -28,7 +24,6 @@ export const colors = {
   mapPeak: '#4A3F35',
 } as const;
 
-/** Avatar colours, one per seeded member. */
 export const avatarColors = {
   orange: '#C47A4C',
   indigo: '#5A67D8',

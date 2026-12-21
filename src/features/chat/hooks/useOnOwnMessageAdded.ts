@@ -2,28 +2,21 @@ import { useEffect, useEffectEvent, useRef } from 'react';
 
 import type { MemberId, Message } from '../types';
 
-/**
- * Calls `callback` with the message whenever a new message from `userId` lands at the end of the list,
- * whether it came from the composer or from a create-poll/event/contact screen.
- * Ignores the initial load and resets (their last message is not newly sent).
- */
+/** Ignores the initial load, resets and deletions: their last message is not newly sent. */
 export function useOnOwnMessageAdded(
   messages: readonly Message[],
   userId: MemberId,
-  callback: (message: Message) => void,
+  callback: () => void,
 ) {
-  const lastMessage = messages.at(-1);
-  const lastId = lastMessage?.id;
-  const isOwn = lastMessage?.senderId === userId;
-  const seenId = useRef<string | undefined>(undefined);
+  const count = messages.length;
+  const seenCount = useRef(count);
   const onAdded = useEffectEvent(() => {
-    if (lastMessage) callback(lastMessage);
+    if (messages.at(-1)?.senderId === userId) callback();
   });
 
   useEffect(() => {
-    if (!lastId) return;
-    const previousId = seenId.current;
-    seenId.current = lastId;
-    if (previousId !== undefined && previousId !== lastId && isOwn) onAdded();
-  }, [lastId, isOwn]);
+    const hasGrown = count > seenCount.current;
+    seenCount.current = count;
+    if (hasGrown) onAdded();
+  }, [count]);
 }

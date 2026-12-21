@@ -10,7 +10,6 @@ interface ChipGroupProps<T extends string | number> {
   onChange: (value: T) => void;
 }
 
-/** Single-choice row of pill buttons. */
 export function ChipGroup<T extends string | number>({
   label,
   options,

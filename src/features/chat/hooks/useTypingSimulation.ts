@@ -2,41 +2,24 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { MemberId } from '../types';
 
-interface Options {
-  /** How long the indicator stays visible per trigger. */
-  durationMs?: number;
-  /** Show the indicator once when the screen opens. */
-  startOnMount?: boolean;
-}
+const TYPING_MS = 3500;
 
-type Timer = ReturnType<typeof setTimeout>;
-
-/**
- * Fakes another member typing, entirely on-device.
- * `simulate(onDone)` shows the indicator for `durationMs`, then calls `onDone` (e.g. to post a reply).
- * Calling it again restarts the timer and replaces the pending `onDone`; `cancel()` drops it.
- */
-export function useTypingSimulation(
-  memberId: MemberId,
-  { durationMs = 3500, startOnMount = false }: Options = {},
-) {
-  const [typingMemberId, setTypingMemberId] = useState<MemberId | null>(
-    startOnMount ? memberId : null,
-  );
-  const timer = useRef<Timer | null>(null);
+export function useTypingSimulation(initialMemberId: MemberId) {
+  const [typingMemberId, setTypingMemberId] = useState<MemberId | null>(initialMemberId);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearTimer = () => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
   };
 
-  const simulate = (onDone?: () => void) => {
+  const simulate = (memberId: MemberId, onDone: () => void) => {
     clearTimer();
     setTypingMemberId(memberId);
     timer.current = setTimeout(() => {
       setTypingMemberId(null);
-      onDone?.();
-    }, durationMs);
+      onDone();
+    }, TYPING_MS);
   };
 
   const cancel = () => {
@@ -45,14 +28,11 @@ export function useTypingSimulation(
   };
 
   useEffect(() => {
-    if (startOnMount) {
-      timer.current = setTimeout(() => setTypingMemberId(null), durationMs);
-    }
-    // Never leave a timer running after the screen unmounts.
+    timer.current = setTimeout(() => setTypingMemberId(null), TYPING_MS);
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [durationMs, startOnMount]);
+  }, []);
 
   return { typingMemberId, simulate, cancel };
 }

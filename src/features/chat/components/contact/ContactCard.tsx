@@ -4,11 +4,10 @@ import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui';
 import { colors, radius, spacing, typography } from '@/theme';
 
-import type { SharedContact } from '../../types';
+import type { ContactFields } from '../../types';
 
 const AVATAR_SIZE = 40;
 
-/** Opens the phone's dialer or SMS app. Works offline; no network involved. */
 async function openPhoneApp(scheme: 'tel' | 'sms', phone: string) {
   const url = `${scheme}:${phone.replace(/[^\d+]/g, '')}`;
   try {
@@ -18,8 +17,7 @@ async function openPhoneApp(scheme: 'tel' | 'sms', phone: string) {
   }
 }
 
-/** A shared contact with quick Call / Message actions. */
-export function ContactCard({ contact }: { contact: SharedContact }) {
+export function ContactCard({ contact }: { contact: ContactFields }) {
   return (
     <View style={styles.container}>
       <View style={styles.header} accessible accessibilityLabel={`Contact: ${contact.name}, ${contact.phone}`}>

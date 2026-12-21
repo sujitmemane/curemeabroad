@@ -12,7 +12,6 @@ import { ReplyPreview } from './ReplyPreview';
 const MAX_INPUT_HEIGHT = 120;
 
 interface ComposerProps {
-  /** Returns true when the message was accepted, so the input can be cleared. */
   onSend: (text: string) => boolean;
   onAttach: () => void;
   replyTo: { senderName: string; preview: string } | null;

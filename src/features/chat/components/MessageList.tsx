@@ -12,29 +12,22 @@ import { spacing } from '@/theme';
 
 import { CURRENT_USER_ID, getMember } from '../data/seed';
 import { buildChatListItems, type ChatListItem } from '../logic/messages';
-import type { Message, Poll, PollId } from '../types';
+import type { Message } from '../types';
 import { DateSeparator } from './DateSeparator';
 import { MessageContent } from './MessageContent';
 import { MessageRow } from './MessageRow';
 import { ScrollToLatestButton } from './ScrollToLatestButton';
 
-/** Show "jump to latest" once the user is this share of a screen away from the newest message. */
 const SCROLL_TO_LATEST_THRESHOLD = 0.6;
 
 interface MessageListProps {
   messages: Message[];
-  polls: Record<PollId, Poll>;
-  onReply: (message: Message) => void;
+  onOpenMenu: (message: Message) => void;
   listRef: RefObject<FlatList<ChatListItem> | null>;
-  /** Rendered below the newest message, e.g. the typing indicator. */
   footer?: ReactElement;
 }
 
-/**
- * Inverted list: the newest message sits at the bottom and the view
- * stays pinned there as messages arrive or the keyboard opens.
- */
-export function MessageList({ messages, polls, onReply, listRef, footer }: MessageListProps) {
+export function MessageList({ messages, onOpenMenu, listRef, footer }: MessageListProps) {
   const { height: screenHeight } = useWindowDimensions();
   const [isAwayFromLatest, setIsAwayFromLatest] = useState(false);
 
@@ -43,7 +36,6 @@ export function MessageList({ messages, polls, onReply, listRef, footer }: Messa
   const findMessage = (id: string) => messagesById.get(id);
 
   // Inverted list: offset 0 is the newest message, so a larger offset means further back in history.
-  // React skips the re-render when the boolean does not change, so this is cheap while scrolling.
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) =>
     setIsAwayFromLatest(
       event.nativeEvent.contentOffset.y > screenHeight * SCROLL_TO_LATEST_THRESHOLD,
@@ -62,12 +54,11 @@ export function MessageList({ messages, polls, onReply, listRef, footer }: Messa
         isOwn={isOwn}
         showAvatar={showAvatar}
         startsGroup={showSender}
-        fill={message.kind === 'poll' || message.kind === 'event'}
-        onReply={() => onReply(message)}>
+        fill={message.type === 'poll' || message.type === 'event'}
+        onOpenMenu={() => onOpenMenu(message)}>
         <MessageContent
           message={message}
           findMessage={findMessage}
-          polls={polls}
           isOwn={isOwn}
           showSender={showSender}
         />

@@ -34,7 +34,6 @@ export default function RootLayout() {
               contentStyle: { backgroundColor: colors.background },
             }}>
             <Stack.Screen name="index" />
-            {/* "+" menu forms slide up over the chat. */}
             <Stack.Screen name="create/poll" options={{ presentation: 'modal' }} />
             <Stack.Screen name="create/event" options={{ presentation: 'modal' }} />
             <Stack.Screen name="create/contact" options={{ presentation: 'modal' }} />

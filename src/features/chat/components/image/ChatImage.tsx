@@ -13,16 +13,11 @@ export const CHAT_IMAGE_SIZE = { width: 240, height: 180 } as const;
 
 interface ChatImageProps {
   source: ImageSource;
-  /** Describes the image for screen readers. */
   label: string;
   width?: number;
   height?: number;
 }
 
-/**
- * A photo in a fixed 4:3 frame. Remote images are cached on disk, so one that loaded once
- * keeps working offline; if it cannot load, a calm placeholder replaces it.
- */
 export function ChatImage({
   source,
   label,

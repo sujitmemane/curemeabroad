@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Plus, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -8,7 +8,7 @@ import { IconButton, Text } from '@/components/ui';
 import { colors, spacing } from '@/theme';
 
 import { POLL_LIMITS, validatePollDraft } from '../logic/drafts';
-import { useChat } from '../state/ChatProvider';
+import { usePolls } from '../state/PollsContext';
 
 const HOUR = 3_600_000;
 const DURATIONS = [
@@ -19,7 +19,8 @@ const DURATIONS = [
 ] as const;
 
 export function CreatePollScreen() {
-  const { sendPoll } = useChat();
+  const { replyToId } = useLocalSearchParams<{ replyToId?: string }>();
+  const { sendPoll } = usePolls();
   const [question, setQuestion] = useState('');
   const [options, setOptions] = useState(['', '']);
   const [durationMs, setDurationMs] = useState<number>(24 * HOUR);
@@ -34,7 +35,7 @@ export function CreatePollScreen() {
   const addOption = () => setOptions((current) => [...current, '']);
 
   const handleSubmit = () => {
-    if (sendPoll(draft)) router.back();
+    if (sendPoll(draft, replyToId)) router.back();
   };
 
   return (

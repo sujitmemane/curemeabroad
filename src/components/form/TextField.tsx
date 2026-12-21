@@ -6,7 +6,6 @@ import { colors, fontFamilyFor, radius, spacing } from '@/theme';
 
 interface TextFieldProps extends Omit<TextInputProps, 'style'> {
   label?: string;
-  /** Rendered inside the field on the right, e.g. a remove button. */
   accessory?: ReactNode;
 }
 
