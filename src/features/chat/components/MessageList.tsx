@@ -34,6 +34,7 @@ export function MessageList({ messages, polls, onReply, listRef }: MessageListPr
         isOwn={isOwn}
         showAvatar={showAvatar}
         startsGroup={showSender}
+        fill={message.kind === 'poll'}
         onReply={() => onReply(message)}>
         <MessageContent
           message={message}

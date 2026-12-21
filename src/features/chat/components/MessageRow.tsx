@@ -14,6 +14,8 @@ interface MessageRowProps {
   startsGroup: boolean;
   /** Long-press (or the screen-reader "Reply" action) starts a reply to this message. */
   onReply: () => void;
+  /** Take the full bubble width instead of shrinking to the content (rich cards). */
+  fill?: boolean;
   children: ReactNode;
 }
 
@@ -24,6 +26,7 @@ export function MessageRow({
   showAvatar,
   startsGroup,
   onReply,
+  fill = false,
   children,
 }: MessageRowProps) {
   return (
@@ -41,7 +44,7 @@ export function MessageRow({
         onAccessibilityAction={(event) => {
           if (event.nativeEvent.actionName === 'reply') onReply();
         }}
-        style={({ pressed }) => [styles.content, pressed && styles.pressed]}>
+        style={({ pressed }) => [styles.content, fill && styles.fill, pressed && styles.pressed]}>
         {children}
       </Pressable>
     </View>
@@ -67,6 +70,9 @@ const styles = StyleSheet.create({
   },
   content: {
     maxWidth: `${sizes.bubbleMaxWidthRatio * 100}%`,
+  },
+  fill: {
+    width: `${sizes.bubbleMaxWidthRatio * 100}%`,
   },
   pressed: {
     opacity: 0.7,

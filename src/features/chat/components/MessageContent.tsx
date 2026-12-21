@@ -6,6 +6,7 @@ import { getMember } from '../data/seed';
 import { getMessagePreview } from '../logic/messages';
 import type { Message, Poll, PollId } from '../types';
 import { MessageBubble } from './MessageBubble';
+import { PollMessage } from './poll/PollMessage';
 import { MissingQuote, QuotedMessage } from './QuotedMessage';
 
 interface MessageContentProps {
@@ -41,8 +42,10 @@ export function MessageContent({ message, findMessage, polls, isOwn, showSender 
       );
     }
 
-    // Temporary stand-ins: the poll and route cards are built in later steps.
     case 'poll':
+      return <PollMessage message={message} />;
+
+    // Temporary stand-in: the route card is built in a later step.
     case 'route':
       return (
         <MessageBubble variant="card" senderName={senderName}>
